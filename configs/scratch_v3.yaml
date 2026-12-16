@@ -1,0 +1,53 @@
+# Scratch CNN V3: SE-ResNet-18-D trained from scratch on CUB-200-2011.
+# Run:  python -m src.training.train_scratch_v3 --config configs/scratch_v3.yaml
+# Override any value:  --set train.epochs=40 model.activation=silu
+# Rationale for every value: docs/scratch_cnn_experiments.md (section "V3")
+
+run_name: scratch_v3_final
+output_dir: checkpoints/scratch_cnn_v3
+seed: 42
+num_classes: 200
+
+model:
+  widths: [64, 128, 256, 512]   # same output shape as ResNet18Encoder: [B, 512, 7, 7]
+  depths: [2, 2, 2, 2]
+  stem_width: 32
+  activation: relu
+  use_se: true                  # squeeze-and-excitation channel attention
+  drop_path_rate: 0.05          # stochastic depth
+  dropout: 0.2                  # before the linear head
+
+data:
+  image_size: 224
+  batch_size: 64                # V1/V2 used 4: BatchNorm statistics were noise
+  num_workers: 6                # train loader only; val/test load in-process
+  augmentation: strong          # RRC(0.4-1) + flip + TrivialAugmentWide + RandomErasing
+
+optimizer:
+  name: sgd
+  lr: 0.05
+  momentum: 0.9
+  nesterov: true
+  weight_decay: 0.0005          # not applied to BatchNorm weights and biases
+  min_lr: 0.00001
+
+train:
+  epochs: 200
+  warmup_epochs: 5
+  channels_last: false          # 6x slower on this RTX 3060 + torch 2.5 (measured)
+  resume: true
+
+regularization:
+  label_smoothing: 0.1
+  mixup_alpha: 0.2
+  cutmix_alpha: 1.0
+  mix_prob: 0.6                 # share of batches that get Mixup or CutMix
+  mix_switch_prob: 0.5          # P(CutMix | mixed)
+  mix_off_last_epochs: 10       # finish on clean images
+  ema: true
+  ema_decay: 0.999
+
+tracking:
+  enabled: true
+  experiment: cub200-scratch-cnn-v3
+  uri: sqlite:///mlflow.db
