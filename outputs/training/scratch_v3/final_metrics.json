@@ -1,0 +1,37 @@
+{
+  "best_epoch": 177,
+  "weights_source": "ema",
+  "num_parameters": 11388456,
+  "val": {
+    "loss": 1.5724140405654907,
+    "accuracy": 0.657190635451505,
+    "top5_accuracy": 0.8678929805755615,
+    "macro_f1": 0.6500912698412697,
+    "macro_precision": 0.6976666666666667,
+    "macro_recall": 0.6583333333333333
+  },
+  "val_tta": {
+    "loss": 1.5507115125656128,
+    "accuracy": 0.6538461538461539,
+    "top5_accuracy": 0.8729097247123718,
+    "macro_f1": 0.6472619047619047,
+    "macro_precision": 0.6946071428571429,
+    "macro_recall": 0.655
+  },
+  "test": {
+    "loss": 1.4890635013580322,
+    "accuracy": 0.6798412150500518,
+    "top5_accuracy": 0.8776320219039917,
+    "macro_f1": 0.6784001998327244,
+    "macro_precision": 0.6859577833586014,
+    "macro_recall": 0.6810259506370925
+  },
+  "test_tta": {
+    "loss": 1.4768775701522827,
+    "accuracy": 0.6862271315153607,
+    "top5_accuracy": 0.880220890045166,
+    "macro_f1": 0.6851421408305279,
+    "macro_precision": 0.693912043231505,
+    "macro_recall": 0.687535402413036
+  }
+}
