@@ -1,0 +1,43 @@
+{
+  "split": "test",
+  "photos": 5794,
+  "settings": {
+    "checkpoint": "checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt",
+    "image_size": 384,
+    "threshold": 0.2,
+    "margin": 0.15,
+    "full_photo_weight": 0.5
+  },
+  "checkpoint_sha256": "f372791b6fa2b675c8100478a57dc822c44d18203c9f6ac3ffd5beb475baf175",
+  "full_photo": {
+    "accuracy": 0.7961684501208146,
+    "top5_accuracy": 0.9537452537107353,
+    "macro_f1": 0.7959436043637254,
+    "macro_precision": 0.803519302303728,
+    "macro_recall": 0.7983671662775269
+  },
+  "bird_crop": {
+    "accuracy": 0.8023817742492233,
+    "top5_accuracy": 0.9570245081118398,
+    "macro_f1": 0.802305625004239,
+    "macro_precision": 0.8115743472291883,
+    "macro_recall": 0.8051866864756275
+  },
+  "auto_crop": {
+    "accuracy": 0.809285467725233,
+    "top5_accuracy": 0.9582326544701415,
+    "macro_f1": 0.8086073377740247,
+    "macro_precision": 0.8165911865570561,
+    "macro_recall": 0.8114167743537664
+  },
+  "auto_crop_vs_full_photo": {
+    "points": 1.31,
+    "interval_95": [
+      0.79,
+      1.83
+    ],
+    "photos_fixed": 154,
+    "photos_broken": 78
+  },
+  "mean_overlap_with_human_box": 0.563
+}

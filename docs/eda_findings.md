@@ -383,7 +383,18 @@ Code: `src/data/localization.py` and `src/evaluation/auto_crop.py`. Settings: `c
 The gain is +2.7 points (95% interval +1.0 to +4.4): 22 photos fixed and 6 broken. The control shows that it comes from
 finding the bird, not from zooming.
 
-@@TEST@@
+**On the test set** (5,794 photos, scored once, after the settings were fixed):
+
+| | Accuracy | Macro-F1 | Needs a human-drawn box |
+|---|---|---|---|
+| Full photo only | 79.62% | 0.796 | No |
+| **Full photo + automatic crop** | **80.93%** | **0.809** | **No** |
+| Ensemble of two models | 82.72% | 0.826 | Yes |
+
+The gain is +1.3 points (95% interval +0.8 to +1.8): 154 photos fixed and 78 broken. It is smaller than on validation,
+as expected, because the settings were picked on validation. The automatic crop closes about 40% of the gap to the
+ensemble that needs human boxes. The test set had already been used to score earlier models, including the full-photo
+model in this table.
 
 **Limits**
 - The settings are the best of about ten that we tried on validation, so the validation score is a little optimistic.
@@ -420,7 +431,7 @@ training runs can be luck.
 
 | Finding | Choice | Measured effect | Keep it? |
 |---|---|---|---|
-| The model finds small birds hard | Automatic crop | 78.4% → 81.1% | Yes |
+| The model finds small birds hard | Automatic crop | 78.4% → 81.1% (test: 79.6% → 80.9%) | Yes |
 | Birds cover few cells at 224 px | 384 px input for ResNet18 | The same model scores 71.1% at 224 px and 78.4% at 384 px | Yes. Always feed this model 384 px |
 | The scratch CNN saw too little variety | `strong` augmentation, Mixup and CutMix, longer training, larger network | 16.1% (20.9% after tuning) → 65.7%, all changes together | Yes |
 | `strong` breaks two EDA rules | `bird_safe` | @@BIRDSAFE@@ | @@KEEP@@ |

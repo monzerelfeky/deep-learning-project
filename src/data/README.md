@@ -92,7 +92,7 @@ at 224 px.
 | --- | --- |
 | `bounding_boxes.crop_square(image, box)` | Square crop around a box that keeps the whole bird. Use this for new work |
 | `bounding_boxes.crop_bounding_box(image, box)` | Crop to the box itself. The center crop that follows cuts over a quarter of the bird in 22% of training photos. Kept because the bounding-box ResNet18 was trained with it |
-| `localization.find_bird_box(model, image)` | Finds the box with the model itself, so no human-drawn box is needed. Validation accuracy rises from 78.4% to 81.1% (`src/evaluation/auto_crop.py`) |
+| `localization.find_bird_box(model, image)` | Finds the box with the model itself, so no human-drawn box is needed. Test accuracy rises from 79.6% to 80.9% (`src/evaluation/auto_crop.py`) |
 
 ## Normalization
 

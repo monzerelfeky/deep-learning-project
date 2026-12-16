@@ -41,6 +41,14 @@
             }
         ]
     },
+    "without_human_boxes": {
+        "method": "Stronger regularization model with the automatic bird crop",
+        "settings": "configs/auto_crop.yaml",
+        "results": "outputs/auto_crop/test_metrics.json",
+        "test_accuracy": 0.8093,
+        "test_macro_f1": 0.8086,
+        "requires_bbox": false
+    },
     "milestone_2_encoder": {
         "checkpoint": "checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt",
         "test_accuracy": 0.7962,

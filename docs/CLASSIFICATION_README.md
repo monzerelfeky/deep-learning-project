@@ -18,7 +18,8 @@ The final system combines:
 2. Bounding-box ResNet18 with multi-crop TTA (70% weight).
 
 The ensemble requires ground-truth bounding boxes.
-The standalone full-image model achieves 79.62% test accuracy.
+The standalone full-image model achieves 79.62% test accuracy, and 80.93% when it finds and zooms in on the bird
+itself (--auto-crop, no bounding box needed).
 
 ## Environment Setup
 
