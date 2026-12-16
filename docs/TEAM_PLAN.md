@@ -1,283 +1,134 @@
-# Team Plan: Finishing "From Pixels to Language"
+# Team Plan: Remaining CODE Work (start now, deadline 18 Dec)
 
-Written 16 Dec 2026. **Milestone 2 + final deliverables are due Thu 18 Dec (Week 14); discussions start Fri 19 Dec.**
-Every item below comes from the project spec (section numbers refer to the PDF). Tick boxes as you go, in your own PR.
+5 members, 5 coding tasks. **No task waits for another**: every shared interface is fixed below, so
+everyone can start immediately and merge independently. Commit from your own account, small commits, often.
 
----
-
-## 0. Where we are
-
-| Spec item | Status | Where |
-|---|---|---|
-| 1.1 EDA, cleaning, preprocessing, augmentation | Done | `docs/eda_findings.md`, `src/data/` |
-| Caption splitting/cleaning + vocabulary | Done (built, not yet used by a model) | `src/data/captions.py` |
-| 1.2 Scratch CNN (baseline) | Done, V3: **67.98% test** | `docs/scratch_cnn_experiments.md` §10 |
-| 1.2 Transfer learning | Done, enhanced ResNet18: **79.62% test** (full image), 82.72% ensemble with GT boxes | `docs/CLASSIFICATION_README.md` |
-| 5.6 Grad-CAM | Done for V2/ResNet18 and V3 | `outputs/evaluation/figures/gradcam/`, `outputs/figures/scratch_v3/` |
-| 5.7 Experiment tracking (MLflow) | Partly: runs logged, no consolidated view or screenshots | `mlruns/`, `mlflow.db` |
-| 5.8 Grid + Random search | Partly: old V2 trials at bs 8, some recovered from logs | `outputs/comparison/` |
-| 5.8 **Optuna** + 3-way tuning comparison | **Not started** | |
-| 5.10 Metrics, classification | Done | `src/evaluation/metrics.py` |
-| 5.10 Metrics, colorization + captioning | **Not started** | |
-| 5.11 Benchmarking | Partly: framework only, no external models or published numbers | `src/evaluation/benchmark.py` |
-| 2.1 **Colorization** | **Not started** | |
-| 2.2 **Captioning** | **Not started** | |
-| 5.3 **CLI** (train + predict for every task) | **Not started**: `src/cli.py` is empty | |
-| 7 Report (PDF) / README / requirements | **Not started** / partial / partial | |
-| 8 Drive with all models, video demo, TeamXX.zip | **Not started** | |
-
----
-
-## 1. Shared contracts (frozen today, so nobody waits for anybody)
-
-Everyone codes against these interfaces **from the start**. If you need to change one, post in the group first.
-
-### 1.1 Encoders (already exist, both give the same shapes)
-
-| Encoder | Build | Checkpoint (Drive + local path) | Normalization |
+| Member | Task | Branch | Spec |
 |---|---|---|---|
-| Scratch V3 | `src.training.train_scratch_v3.load_trained_model(path)` → `model.encoder` | `checkpoints/scratch_cnn_v3/scratch_v3_final/best_model.pt` | `model_type="scratch_cnn"` |
-| ResNet18 (enhanced, strong reg.) | see `docs/CLASSIFICATION_README.md` | `checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt` | `model_type="resnet18"` |
+| **1** | Colorization: data + U-Net + training + inference | `feature/colorization` | Task 2.1 |
+| **2** | Captioning: features + vocab + LSTM/Transformer decoder + beam search | `feature/captioning` | Task 2.2 |
+| **3** | Hyperparameter tuning: Grid + Random + **Optuna** + comparison | `feature/optuna-tuning` | 5.8 |
+| **4** | Metrics + benchmarking code for colorization and captioning (+ open-source baselines) | `feature/benchmarking` | 5.10, 5.11 |
+| **5** | Unified CLI (train + predict for every task) + `requirements.txt` | `feature/cli` | 5.3 |
 
-Both: `encoder.forward_features(x) -> [B, 512, 7, 7]`, `encoder(x) -> [B, 512]`, input `[B, 3, 224, 224]`.
-Scratch V3 also has `encoder.forward_pyramid(x) -> [B,64,56,56], [B,128,28,28], [B,256,14,14], [B,512,7,7]`
-(U-Net skips). For ResNet18, take the same four levels from `backbone[4]..backbone[7]` (layer1..layer4).
+Owners: 1 ________ · 2 ________ · 3 ________ · 4 ________ · 5 ________
 
-**Default backbone for Milestone 2: ResNet18 (strong regularization).** Scratch V3 is the comparison
-experiment ("does pretraining carry into the next task?"), so run it if time allows.
+---
 
-### 1.2 Task API (what the CLI calls)
+## Shared interfaces (use exactly these, so nobody blocks anybody)
 
-Each Milestone 2 task lives in its own package and exposes **exactly** these two functions:
+**Encoders** (already trained, both output the same shape `[B, 512, 7, 7]`, input `[B, 3, 224, 224]`):
 
 ```python
-# src/colorization/api.py  and  src/captioning/api.py
-def train(config_path: str, overrides: list[str] | None = None) -> dict:
-    """Train from a YAML config (overrides: ["train.epochs=5", ...]). Returns final val metrics."""
+# Scratch V3
+from src.training.train_scratch_v3 import load_trained_model
+model, _ = load_trained_model("checkpoints/scratch_cnn_v3/scratch_v3_final/best_model.pt", device)
+encoder = model.encoder               # encoder.forward_pyramid(x) -> 56², 28², 14², 7² feature maps
 
-def predict(checkpoint_path: str, image_path: str, output_path: str | None = None, **kwargs):
-    """Colorization: saves and returns the colorized RGB image (PIL).
-       Captioning:  returns the caption string (kwargs: beam_size=3)."""
+# ResNet18 (default backbone for Milestone 2): checkpoint from Drive
+# checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt   (see docs/CLASSIFICATION_README.md)
+# pyramid levels = encoder.backbone[4], [5], [6], [7]  (layer1..layer4)
 ```
 
-Copy the config/override pattern from `src/training/train_scratch_v3.py` (`load_config`, `--set key=value`).
-
-### 1.3 Metric functions (Member D writes them first; until they are merged, use a local copy)
+**Task API**: Members 1 and 2 must expose these two functions. Member 5's CLI calls them:
 
 ```python
-# src/evaluation/colorization_metrics.py   (inputs: float RGB in [0, 1], shape [B, 3, H, W])
-def colorization_metrics(pred_rgb, target_rgb) -> dict:   # {"psnr", "mae", "ssim", "colorfulness_pred", "colorfulness_target"}
+# src/colorization/api.py   and   src/captioning/api.py
+def train(config_path: str, overrides: list[str] | None = None) -> dict: ...      # returns final val metrics
+def predict(checkpoint_path: str, image_path: str, output_path: str | None = None, **kwargs): ...
+#   colorization -> returns PIL.Image (and saves it if output_path); captioning -> returns str (kwargs: beam_size)
+```
 
+**Metrics**: Member 4 writes them. Members 1 and 2 import them (use a temporary local version until merged):
+
+```python
+# src/evaluation/colorization_metrics.py   (pred, target: float RGB tensors in [0,1], [B,3,H,W])
+def colorization_metrics(pred_rgb, target_rgb) -> dict   # psnr, mae, ssim, colorfulness_pred, colorfulness_target
 # src/evaluation/caption_metrics.py
-def caption_metrics(hypotheses: list[str], references: list[list[str]]) -> dict:
-    # {"bleu1", "bleu2", "bleu3", "bleu4", "rouge_l", "meteor" (optional), "distinct_1", "distinct_2", "unique_captions_pct"}
+def caption_metrics(hypotheses: list[str], references: list[list[str]]) -> dict   # bleu1-4, rouge_l, distinct_1, distinct_2, unique_pct
 ```
 
-### 1.4 Rules for everyone
-
-- **Validation only for decisions.** The test set has already been used for classification. Use test
-  only once per final model, for the final table.
-- Same split for every task: `create_dataloaders` / `load_partitions` (5,393 / 598 / 5,794).
-- **Every training run goes to MLflow.** Experiment names: `cub200-colorization`, `cub200-captioning`,
-  `cub200-tuning-v3`. Each run logs its full config, per-epoch metrics and the checkpoint path.
-- Outputs: `outputs/<task>/figures`, `outputs/<task>/results`. Checkpoints: `checkpoints/<task>/<run>/` (git-ignored, upload to Drive).
-- **Commit from your own account, small commits, every few hours.** Grades are individual and GitHub history is evidence.
-- One branch per workstream, PR into `main`, one reviewer. Add your dependencies to `requirements.txt` in your own PR.
-- On Windows: `HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1` after the first download, few DataLoader workers
-  (each costs ~70 s to start and ~0.5 GB RAM), keep `channels_last` off (6x slower on our RTX 3060).
+**Rules:** the same split for everything (`src.data.splitting.load_partitions`: 5,393 / 598 / 5,794).
+Use validation for every decision, and the test set only for final numbers. Log every run to MLflow (`sqlite:///mlflow.db`).
+Configs are YAML with `--set key=value` overrides (copy `load_config` from `src/training/train_scratch_v3.py`).
+Checkpoints go to `checkpoints/<task>/<run>/` (git-ignored), outputs to `outputs/<task>/`.
+On Windows: `HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1`, ≤ 4 DataLoader workers, `channels_last` off.
 
 ---
 
-## 2. Workstreams (one per member, independent once the contracts above are fixed)
+## Member 1: Colorization (`src/colorization/`)
 
-> Owners: fill in your name. Each workstream also writes its own report sections (§3).
-
-### Member A: Colorization (Task 2.1, 10% of the grade) · Owner: ________ · branch `feature/colorization`
-
-- [ ] `src/colorization/dataset.py`: wraps the CUB partitions and returns `(gray_input [3,224,224], target)`.
-  - Work in **Lab** space: input L (repeated to 3 channels, then the encoder's normalization), target **ab**
-    scaled to [-1, 1]. Justify the choice in the report: it separates lightness (given) from colour (predicted).
-  - **Exclude the 9 truly grayscale photos** (`colorization_exclude` in `configs/data.yaml`).
-  - Augmentation: geometric only (flip, RandomResizedCrop with `scale=(0.6, 1)`). **No colour jitter**: it would change the target.
-  - Library for RGB↔Lab: `kornia.color` (GPU) or `skimage.color` (CPU). Add it to requirements.
-- [ ] `src/colorization/model.py`: **U-Net**. The encoder is a pretrained backbone (pyramid levels 56/28/14/7);
-  the decoder uses upsample + conv blocks with skip concatenation, and the output is 2 channels with `tanh`.
-  Option `freeze_encoder: true|false`.
-- [ ] `src/colorization/train.py` + `configs/colorization.yaml`: AdamW, cosine schedule, AMP, MLflow, best checkpoint on val PSNR.
-- [ ] Experiments (each one a run in MLflow, ~15-25 epochs each):
-  1. ResNet18 backbone, frozen encoder, L1 loss: **baseline**
-  2. ResNet18 backbone, fine-tuned encoder (10x lower lr on the encoder)
-  3. Scratch V3 backbone (same settings as the better of 1/2)
-  4. Stretch: a loss that fights grey/sepia outputs (perceptual VGG loss, or class-rebalanced ab bins as in Zhang et al. 2016)
-- [ ] Evaluate the final model on test with D's `colorization_metrics` (fall back to a local copy until it is merged).
-  Also report the **"grayscale output" trivial baseline** (PSNR of the gray image vs the colour target). Every model must beat it.
-- [ ] Figures: grayscale | prediction | ground truth grid (best, median and worst PSNR), training curves,
-  experiment comparison bar chart.
-- [ ] `src/colorization/api.py` (`train`, `predict`) as in §1.2.
-- [ ] Report: Models and Experiments sections for colorization, the final colorization choice, its failures.
-
-### Member B: Captioning (Task 2.2, 10%) · Owner: ________ · branch `feature/captioning`
-
-- [ ] `src/captioning/features.py`: the encoder is **frozen** (spec), so **precompute features once**:
-  `[N, 49, 512]` fp16 per split (no augmentation) → `outputs/captioning/features_<encoder>_<split>.pt`.
-  This makes decoder training minutes instead of hours.
-- [ ] `src/captioning/dataset.py`: captions from `clean_captions`, vocabulary from **train only** with
-  `build_vocabulary` (`MIN_FREQ=5`, `MAX_LEN=26`). Each epoch samples 1 of the 7-10 captions per image.
-  Save the vocabulary (JSON) next to the checkpoint.
-- [ ] `src/captioning/models.py`: two decoders over the 49 region features:
-  1. **LSTM with soft attention** (Show, Attend and Tell, Xu et al. 2015): **baseline**
-  2. **Transformer decoder** (2-3 layers, d=512, 8 heads, cross-attention to the 49 regions)
-- [ ] `src/captioning/train.py` + `configs/captioning.yaml`: teacher forcing, cross-entropy (ignore `<pad>`),
-  label smoothing 0.1, dropout, AdamW, early stopping on **val BLEU-4**, MLflow.
-- [ ] `src/captioning/decode.py`: **autoregressive** greedy and **beam search** (k=3/5), stop at `<end>` or `MAX_LEN`.
-- [ ] Experiments: LSTM vs Transformer; greedy vs beam; ResNet18 vs Scratch V3 features (cheap: decoder only).
-- [ ] Evaluate on test with D's `caption_metrics`, **all cleaned captions of an image as references**.
-- [ ] Figures: image + generated caption + 2-3 reference captions (good and bad cases); LSTM attention maps
-  over the image for each word; training curves. The EDA warns about **template captions**, so report
-  `distinct-n` / % unique generated captions and show that the decoder does not output one caption for every bird.
-- [ ] `src/captioning/api.py` (`train`, `predict`) as in §1.2.
-- [ ] Report: Models and Experiments sections for captioning, the final choice, failures.
-
-### Member C: Hyperparameter tuning, Grid vs Random vs **Optuna** (Task 1, spec 5.8) + tracking (5.7) · Owner: ________ · branch `feature/optuna-tuning`
-
-The existing grid and random results are on the old V2 (bs 4/8), with some trials recovered from logs,
-and `docs/CLASSIFICATION_README.md` lists "systematic Grid Search and Random Search" as outstanding.
-Redo all three methods **on the same model, the same search space and the same budget**, so the comparison is fair.
-
-- [ ] Model: **Scratch V3** (`configs/scratch_v3.yaml`) on a **25-epoch proxy schedule** (about 5-7 min per trial
-  on an RTX 3060, more on a Kaggle T4). Tuning matters most for a model trained from scratch, and it gives the
-  report its "baseline vs tuned" comparison.
-- [ ] Search space (3 hyperparameters):
-  `optimizer.lr` ∈ [0.02, 0.12] (log), `optimizer.weight_decay` ∈ [1e-4, 1e-3] (log), `regularization.mix_prob` ∈ [0.2, 0.8].
-  Grid = 2×2×2 corners {0.03, 0.08} × {2e-4, 6e-4} × {0.3, 0.7} = **8 trials**; Random = **8 trials**; Optuna = **8 trials**.
-- [ ] Add a `train.evaluate_test: false` option to `train_scratch_v3.main()` so tuning never touches the test set,
-  and read each trial's best val macro-F1 from its return value / `history.csv`.
-- [ ] `src/training/optuna_search.py`: `optuna.create_study(direction="maximize", sampler=TPESampler(seed=42),
-  pruner=MedianPruner(n_warmup_steps=8))`. Report val macro-F1 every epoch via `trial.report`, and
-  `trial.should_prune()` → `raise optuna.TrialPruned()`. Store the study in `sqlite:///optuna.db`. Add `optuna` to requirements.
-- [ ] Add `"optuna"` as a third strategy next to grid/random in `src/training/tuning.py` and extend `configs/tuning.yaml`.
-- [ ] Comparison table + figures: best val macro-F1, trials run, trials pruned, wall-clock time, best config,
-  best-so-far vs trial curve for the 3 methods, and Optuna's `plot_param_importances` and `plot_optimization_history`.
-- [ ] Stretch: retrain the best config for the full 200 epochs → "Scratch V3 tuned" row, evaluated once on test.
-- [ ] Tracking: run `mlflow ui --backend-store-uri sqlite:///mlflow.db`, take **screenshots** (runs table, run comparison,
-  metric curves) for every task once A and B log their runs. Export a CSV of all runs → `outputs/tracking/`.
-- [ ] Report: §5 Hyperparameter tuning (search spaces, methods, comparison) and §6 Experiment tracking (screenshots).
-
-### Member D: Metrics + Benchmarking (5.10, 5.11, 5% + part of every task) + Grad-CAM wrap-up · Owner: ________ · branch `feature/benchmarking`
-
-- [ ] **Today, first:** `src/evaluation/colorization_metrics.py` and `src/evaluation/caption_metrics.py` with the
-  signatures in §1.3, plus unit tests. Libraries: `torchmetrics` or `skimage.metrics` (PSNR/SSIM), `nltk`
-  (corpus BLEU with smoothing), `rouge-score` (ROUGE-L). Pin them in requirements. Merge early, since A and B use them.
-- [ ] Write the "what it is / what it measures / what our score means" paragraph for every metric (spec 5.10).
-- [ ] **Classification benchmark:** a table of published CUB-200-2011 results on the official split, with each
-  paper's backbone, resolution and whether it used boxes. Next to it: our Scratch V3, ResNet18 and ensemble.
-  Explain the differences (backbone size, resolution, pretraining data, part annotations).
-  **Flag that our 82.72% ensemble uses ground-truth test boxes**, so it is only comparable with methods that also do.
-- [ ] **Colorization benchmark:** run the open-source pretrained models of Zhang et al. (ECCV 2016 and SIGGRAPH 2017,
-  `github.com/richzhang/colorization`) on **our test split at 224×224**, scored with our metrics. Also score the
-  grayscale trivial baseline.
-- [ ] **Captioning benchmark:** run an open-source captioner zero-shot, e.g. BLIP (`Salesforce/blip-image-captioning-base`,
-  `transformers`), on our test split with our caption metrics. Add published CUB captioning numbers if you find
-  them on the same split. Explain the domain mismatch (BLIP writes generic captions, not CUB's attribute style).
-- [ ] Put the benchmark scripts in `src/evaluation/benchmark_<task>.py` and the results in `outputs/benchmark/`. At the end, fill in
-  A's and B's final test numbers from their `final_metrics.json`. That is the only point where D waits for anyone.
-- [ ] Grad-CAM: one figure for the **final** classification model (correct and wrong, like `outputs/figures/scratch_v3/`)
-  plus scratch vs ResNet side by side on the same images. Write the analysis paragraph.
-- [ ] Report: §7 Evaluation (metric definitions), §8 Explainability, §9 Benchmarking.
-
-### Member E: CLI, reproducibility, report assembly, video, submission (5.3, 9.4, 9.5, 7, 8: 5% + 5% + report 10%) · Owner: ________ · branch `feature/cli`
-
-- [ ] `src/cli.py`, a **task registry** (one handler class per task, registered in a dict: open/closed principle):
-  ```
-  python -m src.cli train    --task classification --model scratch_v3 --config configs/scratch_v3.yaml [--set k=v ...]
-  python -m src.cli train    --task classification --model resnet18   --config configs/transfer_strong_regularization.yaml
-  python -m src.cli predict  --task classification --checkpoint ... --image bird.jpg [--top-k 5]
-  python -m src.cli gradcam  --task classification --checkpoint ... --image bird.jpg --out cam.png
-  python -m src.cli tune     --strategy grid|random|optuna --config configs/tuning.yaml
-  python -m src.cli train    --task colorization --config configs/colorization.yaml
-  python -m src.cli predict  --task colorization --checkpoint ... --image bird.jpg --out colored.png
-  python -m src.cli train    --task caption --config configs/captioning.yaml
-  python -m src.cli predict  --task caption --checkpoint ... --image bird.jpg [--beam-size 3]
-  python -m src.cli demo     --image bird.jpg          # all three tasks on one image (for the video)
-  ```
-  Build classification fully now. Colorization and caption call `src.<task>.api.train/predict` (§1.2), so the CLI
-  works the moment A's and B's PRs land. Until then they print a clear "not available yet". Add tests for
-  argument parsing and dispatch (with mocked task functions).
-- [ ] `predict` must work on **any** image, not only CUB images: load with PIL, convert to RGB, apply the eval transform.
-- [ ] **Drive:** one folder with every checkpoint in the same paths as in the repo, plus vocab/config files.
-  Link in README. Ask each owner for their files.
-- [ ] **README.md** rewrite: environment setup (Python version, CUDA/CPU torch install, `pip install -r requirements.txt`),
-  dataset download, where to put the Drive checkpoints, exact train/predict commands for every task, how to run the tests.
-- [ ] **Reproducibility check on 18 Dec morning:** fresh clone → fresh venv → follow README → every `predict` command works.
-- [ ] **Report** (LaTeX recommended): create the skeleton today with the 13 sections of spec §7 and `refs.bib`,
-  in `report/`. Write §1 Introduction, §2 Data (from `docs/eda_findings.md`), §12 Team contributions
-  (from `git shortlog -sn` and the PRs). Assemble everyone's sections and compile the PDF.
-- [ ] **Video demo** (3-5 min): CLI on 2-3 bird images: classify + Grad-CAM → colorize the grayscale version → caption.
-- [ ] **TeamXX.zip**: Drive link, GitHub link, README.md, requirements.txt, report PDF, video (or a link). Upload to the LMS.
-
----
-
-## 3. Report section owners (spec §7)
-
-| # | Section | Owner |
+| # | File / work | Done when |
 |---|---|---|
-| 1 | Introduction | E |
-| 2 | Data: EDA, cleaning, preprocessing, augmentation | E (from `docs/eda_findings.md`; the EDA author reviews) |
-| 3 | Models (every architecture, with diagrams) | Classification: from `docs/scratch_cnn_experiments.md` + `docs/CLASSIFICATION_README.md`; A colorization; B captioning |
-| 4 | Experiments (baseline vs tuned, scratch vs transfer) | A, B, C, + existing classification docs |
-| 5 | Hyperparameter tuning | C |
-| 6 | Experiment tracking (screenshots) | C |
-| 7 | Evaluation (metrics explained + interpretation) | D (definitions); A, B (interpretation of their scores) |
-| 8 | Explainability (Grad-CAM) | D |
-| 9 | Benchmarking | D |
-| 10 | Final selection per task | Classification: whole team decides; A; B |
-| 11 | Failures and limitations | Everyone, for their own part |
-| 12 | Team contributions | E |
-| 13 | References | Everyone adds to `refs.bib` |
+| 1 | `dataset.py`: `ColorizationDataset(hf_split, image_size=224, train=bool)` returns `(L_input [3,224,224], ab_target [2,224,224])`. Lab via `kornia.color.rgb_to_lab`; L repeated ×3 and normalized for the encoder; ab / 128 → [-1, 1]. **Skip the 9 grayscale images** in `configs/data.yaml → colorization_exclude`. Train augmentation: flip + RandomResizedCrop(scale 0.6-1) only, **no colour jitter**. | one batch loads; shapes right; a Lab → RGB round trip reproduces the image |
+| 2 | `model.py`: `ColorizationUNet(encoder, freeze_encoder=True)`. Encoder pyramid (56/28/14/7) → 4 decoder blocks (upsample ×2 + concat skip + 2× conv-BN-ReLU) → 1×1 conv to 2 channels → `tanh` → upsample to 224. | forward `[2,3,224,224] → [2,2,224,224]` |
+| 3 | `train.py` + `configs/colorization.yaml`: L1 loss, AdamW (encoder lr ×0.1 when unfrozen), cosine schedule, AMP, MLflow, best checkpoint on **val PSNR**, early-stop patience 5. | the baseline run finishes and logs to MLflow |
+| 4 | Runs: (a) ResNet18 frozen **[baseline]**, (b) ResNet18 fine-tuned, (c) Scratch V3 backbone. 15-20 epochs each. | 3 runs in MLflow |
+| 5 | `evaluate.py`: final test metrics (`colorization_metrics`) → `outputs/colorization/final_metrics.json`, plus the **grayscale-as-output baseline** score. `figures.py`: grids of grayscale / predicted / ground truth (best, median, worst PSNR), training curves. | json + figures exist |
+| 6 | `api.py`: `train()`, `predict()` per the interface. `predict` works on any jpg/png. | `predict(ckpt, "bird.jpg", "out.png")` saves a coloured image |
+| 7 | `tests/test_colorization.py`: dataset shapes, model shapes, Lab round trip. | `pytest` passes offline |
 
-Every section: what we did, **why** (justification), what did not work. Honesty is graded (spec 9.2).
+## Member 2: Captioning (`src/captioning/`)
+
+| # | File / work | Done when |
+|---|---|---|
+| 1 | `features.py`: frozen encoder → precompute `[N, 49, 512]` fp16 per split, no augmentation → `outputs/captioning/features_<encoder>_<split>.pt`. Do ResNet18 first, then Scratch V3. | 3 feature files per encoder |
+| 2 | `vocab.py` / `dataset.py`: captions from `src.data.captions.clean_captions`, vocabulary from **train only** with `build_vocabulary` (`MIN_FREQ=5`, `MAX_LEN=26`), saved as JSON. The dataset returns `(features, token_ids [26], length)` with one random caption per image per epoch. | vocab.json; a batch loads |
+| 3 | `models.py`: (a) `AttentionLSTMDecoder` (Show, Attend and Tell: soft attention over the 49 regions, init h/c from mean feature) **[baseline]**; (b) `TransformerCaptionDecoder` (3 layers, d=512, 8 heads, causal mask, cross-attention to the regions). Same `forward(features, tokens) -> logits` signature. | both forward with the right shapes |
+| 4 | `train.py` + `configs/captioning.yaml`: teacher forcing, cross-entropy (ignore `<pad>`), label smoothing 0.1, AdamW, grad clip, early stopping on **val BLEU-4**, MLflow. | the LSTM run finishes |
+| 5 | `decode.py`: autoregressive `greedy_decode` and `beam_search(beam_size=3)`, stop at `<end>` / `MAX_LEN`. | non-empty captions for val images |
+| 6 | Runs: LSTM vs Transformer (ResNet18 features); best decoder on Scratch V3 features; greedy vs beam. | runs in MLflow |
+| 7 | `evaluate.py`: test metrics with **all cleaned captions as references** → `outputs/captioning/final_metrics.json`. `figures.py`: image + generated + 3 reference captions (good and bad), LSTM attention map per word, training curves. | json + figures |
+| 8 | `api.py`: `train()`, `predict()` (image → encoder → decoder → string). `tests/test_captioning.py`. | `predict(ckpt, "bird.jpg")` returns a caption; tests pass |
+
+## Member 3: Tuning, Grid vs Random vs Optuna (`src/training/`)
+
+| # | File / work | Done when |
+|---|---|---|
+| 1 | `train_scratch_v3.py`: add a `train.evaluate_test` option (default `true`). When `false`, skip the test evaluation and return `{"best_val_macro_f1", "best_epoch", "history"}`. Add an optional `epoch_callback(epoch, val_macro_f1)` argument to `main()`, used for Optuna pruning. | existing tests still pass |
+| 2 | `configs/tuning_v3.yaml`: model Scratch V3, **25-epoch proxy**, search space `optimizer.lr` ∈ [0.02, 0.12] log, `optimizer.weight_decay` ∈ [1e-4, 1e-3] log, `regularization.mix_prob` ∈ [0.2, 0.8]. Grid = {0.03, 0.08} × {2e-4, 6e-4} × {0.3, 0.7} (8 trials). Random = 8 trials. Optuna = 8 trials. | config loads |
+| 3 | `optuna_search.py`: `TPESampler(seed=42)`, `MedianPruner(n_warmup_steps=8)`, `trial.report` / `should_prune` through `epoch_callback`, storage `sqlite:///optuna.db`, every trial also logged to MLflow (`cub200-tuning-v3`). | 8 Optuna trials completed or pruned |
+| 4 | `tuning.py`: add `"optuna"` as a third strategy next to grid/random. All 3 run through the same function, the same seed and the same budget. Record per trial: params, best val macro-F1, epochs run, pruned yes/no, seconds. → `outputs/tuning_v3/<strategy>_trials.csv` | 3 CSVs |
+| 5 | `compare_tuning.py`: table (best val macro-F1, #trials, #pruned, total time, best params per method) + figures: best-so-far vs trial, score vs time, Optuna `plot_param_importances` and `plot_optimization_history`. → `outputs/tuning_v3/` | table + figures |
+| 6 | If time allows: retrain the best config for 200 epochs (`--run-name scratch_v3_tuned`) → tuned vs baseline. | |
+| 7 | `tests/test_optuna_search.py` with a dummy objective (no data). Add `optuna` to `requirements.txt`. | tests pass |
+
+GPU budget: about 24 trials × 5-7 min ≈ 2.5-3 h on an RTX 3060. Split grid / random / optuna across Kaggle sessions if needed (same config and seed).
+
+## Member 4: Metrics + Benchmarking (`src/evaluation/`)
+
+| # | File / work | Done when |
+|---|---|---|
+| 1 | **First (within 2 hours):** `colorization_metrics.py` (PSNR, MAE, SSIM via `torchmetrics` or `skimage`, Hasler-Süsstrunk colorfulness) and `caption_metrics.py` (`nltk` corpus BLEU-1..4 with smoothing, `rouge-score` ROUGE-L, distinct-1/2, % unique). Exact signatures in the interfaces section. Tests: perfect prediction → PSNR=inf/BLEU=1, known toy values. **Push and open a PR early.** | merged into `main` |
+| 2 | `benchmark_colorization.py`: run the open-source **Zhang et al. ECCV16 + SIGGRAPH17** pretrained colorizers (`github.com/richzhang/colorization`) and the **grayscale-as-output** baseline on our test split (224×224, same 9 exclusions) → `outputs/benchmark/colorization.csv`. Optional `--ours <final_metrics.json>` to add our row. | CSV with ≥ 3 rows |
+| 3 | `benchmark_captioning.py`: run **BLIP** zero-shot (`Salesforce/blip-image-captioning-base`, `transformers`) on our test split, scored with `caption_metrics` against our cleaned references → `outputs/benchmark/captioning.csv`. Optional `--ours`. | CSV |
+| 4 | `benchmark_classification.py`: one table from our existing `final_metrics.json` files (Scratch V3, ResNet18 variants) plus a list of published CUB-200-2011 results (backbone, resolution, boxes yes/no, accuracy, source) kept in `configs/published_results.yaml` → `outputs/benchmark/classification.csv` + bar chart. Mark that our ensemble uses ground-truth boxes. | CSV + figure |
+| 5 | `gradcam_compare.py`: same 8 test images (4 correct, 4 wrong for the final model), Grad-CAM for Scratch V3 and ResNet18 side by side → `outputs/benchmark/gradcam_scratch_vs_resnet.png`. Reuse `src/visualization/gradcam.py`. | figure |
+| 6 | Add `torchmetrics`/`scikit-image`, `nltk`, `rouge-score`, `transformers` to `requirements.txt`. | |
+
+## Member 5: Unified CLI (`src/cli.py`)
+
+| # | File / work | Done when |
+|---|---|---|
+| 1 | `src/cli.py` with `argparse` subcommands `train`, `predict`, `evaluate`, `gradcam`, `tune`, `demo`, and a **task registry**: `TASKS = {"classification": ClassificationTask(), "colorization": ColorizationTask(), "caption": CaptionTask()}`, each with `.train(args)` / `.predict(args)`. | `python -m src.cli --help` lists everything |
+| 2 | **Classification** fully working now: `train --task classification --model scratch_v3 --config configs/scratch_v3.yaml [--set k=v]` → `train_scratch_v3.main`; `--model resnet18 --config configs/transfer_strong_regularization.yaml` → `train_resnet18_enhanced`; `predict --task classification --checkpoint ... --image bird.jpg --top-k 5` → species names + probabilities, for **any** image (PIL → RGB → eval transform, scratch or ResNet normalization by architecture); `gradcam --checkpoint ... --image ... --out cam.png`; `evaluate --checkpoint ... --split val|test` → metrics. | each command runs on a real checkpoint |
+| 3 | Colorization and caption handlers call `src.colorization.api` / `src.captioning.api` (lazy import). Until those PRs merge, print `"<task> is not available yet"` and exit with code 2. | works before and after 1/2 merge |
+| 4 | `tune --strategy grid|random|optuna --config configs/tuning_v3.yaml` → Member 3's `tuning.py` (lazy import, same fallback). | |
+| 5 | `demo --image bird.jpg --out outputs/demo/`: classify (+ Grad-CAM) → convert to gray → colorize → caption, and save one figure with the 4 panels + predicted species + caption. | figure saved |
+| 6 | `tests/test_cli.py`: argument parsing and dispatch with mocked task functions (no data, no GPU). | tests pass |
+| 7 | `requirements.txt`: merge everyone's additions, pin versions, check `pip install -r requirements.txt` in a fresh venv. Put the **exact commands** in the README "Usage" block. | fresh install works |
 
 ---
 
-## 4. Timeline
+## Schedule
 
-| When | A Colorization | B Captioning | C Tuning | D Benchmark | E CLI / report |
+| When | 1 Colorization | 2 Captioning | 3 Tuning | 4 Metrics/Benchmark | 5 CLI |
 |---|---|---|---|---|---|
-| **16 Dec evening** | dataset + Lab pairs + U-Net shapes | feature extraction (both encoders) + vocab | `evaluate_test` flag + grid runs start | **metrics modules merged** | CLI skeleton + classification predict; report skeleton |
-| **17 Dec morning** | baseline run + fine-tune run | LSTM-attention training + beam search | random search | Zhang colorizers + BLIP on test | README, Drive folder |
-| **17 Dec afternoon** | scratch-backbone run, figures | Transformer run, figures, attention maps | Optuna + comparison figures | classification benchmark table, Grad-CAM | `demo` command, CLI tests |
-| **17 Dec 22:00** | **Feature freeze: all PRs open** | | | | |
-| **18 Dec morning** | final test metrics + report sections | final test metrics + report sections | MLflow screenshots + sections | fill final benchmark tables | fresh-clone check, assemble report |
-| **18 Dec afternoon** | review the report together, record the video, **zip + upload** | | | | |
-| **18 Dec evening** | **Discussion prep** (see §6) | | | | |
+| **Now → tonight** | dataset + U-Net + first training run | features + vocab + LSTM decoder training | `evaluate_test` flag + grid trials running | metrics modules **merged**, start Zhang benchmark | registry + classification train/predict/gradcam |
+| **17 Dec morning** | fine-tune + scratch-backbone runs | beam search + Transformer run | random trials | BLIP benchmark | colorization/caption handlers + `tune` |
+| **17 Dec afternoon** | test eval + figures + `api.py` | test eval + figures + `api.py` | Optuna trials + comparison | classification benchmark + Grad-CAM compare | `demo` + tests + requirements |
+| **17 Dec 22:00** | **Code freeze: every PR open** | | | | |
+| **18 Dec morning** | fix review comments, merge to `main`, run every CLI command from a fresh clone | | | | |
 
-Compute: share GPUs. Kaggle gives 2×T4 (30 h/week per account), Colab a T4, and one member has a local RTX 3060.
-B's decoder training on precomputed features is light. A and C are the GPU-heavy workstreams, so give them priority.
-
----
-
-## 5. Minimum vs stretch (if time runs out, cut from the bottom)
-
-Required by the spec, do not cut:
-colorization model + PSNR/MAE + visuals · captioning with an autoregressive decoder on a frozen encoder + BLEU/ROUGE-L + visuals ·
-Grid + Random + Optuna comparison · CLI train + predict for all 3 tasks · benchmarking for every task ·
-MLflow for every task · report with all 13 sections · README · Drive · video · zip.
-
-Stretch, cut first: scratch-backbone variants in Milestone 2 · perceptual/rebalanced colorization loss ·
-second captioning decoder · full 200-epoch retrain of the tuned V3 · METEOR/CIDEr · attention-map figures.
-
----
-
-## 6. Discussion preparation (35% of the grade, individual)
-
-Each member is examined on **the whole project**, not only their part (spec 9.1).
-On 18 Dec evening each owner gives a 10-minute walkthrough of their workstream to the others. Everyone must be able to answer:
-
-- Why the EDA led to our preprocessing: grayscale exclusions, leakage removal, crop scale 0.6/0.4, no hue jitter, caption cleaning, `MAX_LEN=26`.
-- Why V1/V2 failed (batch size 4 breaks BatchNorm, 20 epochs) and what fixed V3. Scratch vs transfer: why pretraining wins with ~27 images per class.
-- Grid vs Random vs Optuna (TPE + pruning): how each one works and what our comparison showed.
-- How Grad-CAM is computed (gradients of the class score, global-averaged into channel weights, ReLU of the weighted activations).
-- Why colorization works in Lab space, what the U-Net skips do, and why L1 gives desaturated colours. What PSNR/MAE/SSIM measure.
-- Teacher forcing vs autoregressive inference, greedy vs beam search, attention. What BLEU-4 and ROUGE-L measure and why they reward templates.
-- Why each benchmark is fair or unfair (same split, same metrics, boxes, pretraining data).
-- Your own commits: be ready to open any file you wrote and explain it line by line.
+**If time runs out, cut in this order:** Scratch V3 variants in Milestone 2 → Transformer decoder → 200-epoch tuned retrain → `demo` figure.
+**Never cut:** colorization + captioning trained and evaluated, Grid + Random + Optuna comparison, CLI train + predict for all 3 tasks, benchmarks.
