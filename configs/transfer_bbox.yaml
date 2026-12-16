@@ -1,0 +1,54 @@
+project:
+  name: cub200_resnet18_enhanced
+  num_classes: 200
+  image_size: 384
+  seed: 42
+data:
+  model_type: resnet18
+  batch_size: 32
+  num_workers: 2
+  split_config: configs/split_indices.json
+experiments:
+  frozen:
+    architecture: ResNet18Encoder
+    pretrained: true
+    freeze_backbone: true
+    epochs: 20
+    head_learning_rate: 0.001
+    backbone_learning_rate: 0.0001
+    weight_decay: 0.0005
+    scheduler:
+      name: ReduceLROnPlateau
+      monitor: val_loss
+      factor: 0.5
+      patience: 3
+      min_lr: 1.0e-06
+    selection_metric: val_macro_f1
+  finetune:
+    architecture: ResNet18Encoder
+    pretrained: true
+    freeze_backbone: false
+    epochs: 50
+    head_learning_rate: 0.0005
+    backbone_learning_rate: 0.0001
+    layer_learning_rates:
+      stem: 5.0e-06
+      layer1: 1.0e-05
+      layer2: 2.0e-05
+      layer3: 5.0e-05
+      layer4: 0.0001
+      head: 0.0005
+    weight_decay: 0.0005
+    progressive: true
+    resume_lr_factor: 0.25
+    mixup_alpha: 0.2
+    cutmix_alpha: 0.0
+    dropout: 0.3
+    label_smoothing: 0.1
+    random_erasing_p: 0.2
+    freeze_bn_stats: true
+    early_stopping_patience: 10
+    selection_metric: val_macro_f1
+    use_bbox: true
+    bbox_path: configs/cub_bounding_boxes.json
+    bbox_margin: 0.15

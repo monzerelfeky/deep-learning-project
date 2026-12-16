@@ -1,0 +1,8 @@
+{
+  "strong_method":"standard",
+  "bbox_method":"multicrop",
+  "strong_weight":0.3,
+  "bbox_weight":0.7,
+  "accuracy":0.8076923077,
+  "macro_f1":0.8037896825
+}

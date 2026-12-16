@@ -6,6 +6,7 @@ import yaml
 from datasets import load_dataset
 from torch.utils.data import Dataset
 
+from src.data.bounding_boxes import crop_bounding_box
 from src.data.captions import clean_captions
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -128,12 +129,16 @@ class CUBDataset(Dataset):
         hf_dataset,
         transform=None,
         return_captions=False,
-        return_file_name=False
+        return_file_name=False,
+        bbox_mapping=None,
+        bbox_margin=0.15
     ):
         self.dataset = hf_dataset
         self.transform = transform
         self.return_captions = return_captions
         self.return_file_name = return_file_name
+        self.bbox_mapping = bbox_mapping
+        self.bbox_margin = bbox_margin
 
     def __len__(self):
         return len(self.dataset)
@@ -143,6 +148,21 @@ class CUBDataset(Dataset):
         sample = self.dataset[index]
 
         image = sample["image"].convert("RGB")
+
+        if self.bbox_mapping is not None:
+
+            filename = sample["file_name"]
+
+            if filename not in self.bbox_mapping:
+                raise KeyError(
+                    f"Missing bounding box: {filename}"
+                )
+
+            image = crop_bounding_box(
+                image,
+                self.bbox_mapping[filename],
+                margin=self.bbox_margin
+            )
 
         label = int(sample["label"])
 

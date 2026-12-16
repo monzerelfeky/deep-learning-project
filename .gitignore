@@ -43,3 +43,31 @@ artifact_test.txt
 
 !outputs/resnet_tuning/checkpoints/
 !outputs/resnet_tuning/checkpoints/**
+
+
+# Enhanced ResNet18 experiment results
+!outputs/training/
+outputs/training/*
+!outputs/training/*.csv
+!outputs/training/*.json
+
+# Test-Time Augmentation results
+!outputs/tta_validation/
+outputs/tta_validation/*
+!outputs/tta_validation/*.csv
+!outputs/tta_validation/*.json
+!outputs/tta_validation/*.png
+
+# Final classification evaluation
+!outputs/final_evaluation/
+outputs/final_evaluation/*
+!outputs/final_evaluation/*.csv
+!outputs/final_evaluation/*.json
+!outputs/final_evaluation/*.png
+
+# Large prediction arrays and archives
+*.npz
+*.zip
+
+# Additional local Python environments
+.venv-*/

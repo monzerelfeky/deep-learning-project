@@ -49,7 +49,8 @@ def get_normalization(model_type="scratch_cnn"):
 def get_transforms(
     model_type="scratch_cnn",
     image_size=224,
-    is_training=False
+    is_training=False,
+    random_erasing_p=0.0,
 ):
     """
     Create preprocessing and augmentation transforms.
@@ -142,5 +143,16 @@ def get_transforms(
             std=std
         )
     )
+
+    if is_training and random_erasing_p > 0:
+
+        transform_list.append(
+            transforms.RandomErasing(
+                p=random_erasing_p,
+                scale=(0.02, 0.12),
+                ratio=(0.3, 3.3),
+                value=0,
+            )
+        )
 
     return transforms.Compose(transform_list)

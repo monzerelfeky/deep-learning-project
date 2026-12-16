@@ -1,0 +1,4 @@
+model,method,accuracy,macro_f1
+resnet18_enhanced_cutmix,standard,0.7525083612040134,0.7453690476190477
+resnet18_enhanced_cutmix,flip,0.7474916387959866,0.7395039682539682
+resnet18_enhanced_cutmix,multicrop,0.7491638795986622,0.7397738095238096

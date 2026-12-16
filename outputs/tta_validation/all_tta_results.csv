@@ -1,0 +1,10 @@
+model,method,accuracy,macro_f1
+resnet18_enhanced_cutmix,standard,0.7525083612040134,0.7453690476190477
+resnet18_enhanced_cutmix,flip,0.7474916387959866,0.7395039682539682
+resnet18_enhanced_cutmix,multicrop,0.7491638795986622,0.7397738095238096
+resnet18_enhanced_strong_regularization,standard,0.7842809364548495,0.7777261904761904
+resnet18_enhanced_strong_regularization,flip,0.7792642140468228,0.769968253968254
+resnet18_enhanced_strong_regularization,multicrop,0.774247491638796,0.766547619047619
+resnet18_enhanced_bbox,standard,0.7709030100334449,0.7681904761904762
+resnet18_enhanced_bbox,flip,0.7759197324414716,0.770686507936508
+resnet18_enhanced_bbox,multicrop,0.7876254180602007,0.784108225108225
