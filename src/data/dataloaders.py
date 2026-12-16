@@ -44,7 +44,8 @@ def create_datasets(
     config_path=None,
     partitions=None,
     return_file_name=False,
-    train_augmentation=True
+    train_augmentation=True,
+    augmentation="basic"
 ):
     """
     Create the train, validation and test CUBDatasets.
@@ -64,7 +65,8 @@ def create_datasets(
     train_transform = get_transforms(
         model_type=model_type,
         image_size=image_size,
-        is_training=train_augmentation
+        is_training=train_augmentation,
+        augmentation=augmentation
     )
 
     # Validation and test transforms
@@ -109,10 +111,25 @@ def create_dataloaders(
     return_file_name=False,
     config_path=None,
     partitions=None,
-    train_augmentation=True
+    train_augmentation=True,
+    augmentation="basic",
+    pin_memory=False,
+    persistent_workers=False,
+    drop_last_train=False,
+    eval_num_workers=None
 ):
     """
     Create reproducible PyTorch DataLoaders.
+
+    augmentation: training policy, 'basic' or 'strong'
+    (see src/data/transforms.py).
+
+    persistent_workers keeps worker processes alive between epochs;
+    on Windows each worker start costs ~40 s, so long runs need it.
+    drop_last_train avoids a tiny last batch, whose BatchNorm
+    statistics would be noisy. eval_num_workers (default: num_workers)
+    lets validation/test load in-process while training uses workers,
+    which saves several GB of RAM on Windows.
 
     Batches are (images, labels), plus file names if
     return_file_name=True.
@@ -131,6 +148,12 @@ def create_dataloaders(
     if not isinstance(num_workers, int) or num_workers < 0:
         raise ValueError("num_workers must be non-negative.")
 
+    if eval_num_workers is None:
+        eval_num_workers = num_workers
+
+    if not isinstance(eval_num_workers, int) or eval_num_workers < 0:
+        raise ValueError("eval_num_workers must be non-negative.")
+
     train_dataset, val_dataset, test_dataset = create_datasets(
         model_type=model_type,
         image_size=image_size,
@@ -138,7 +161,8 @@ def create_dataloaders(
         config_path=config_path,
         partitions=partitions,
         return_file_name=return_file_name,
-        train_augmentation=train_augmentation
+        train_augmentation=train_augmentation,
+        augmentation=augmentation
     )
 
     def make_generator():
@@ -149,32 +173,38 @@ def create_dataloaders(
         generator.manual_seed(seed)
         return generator
 
+    def loader_options(workers):
+        return {
+            "num_workers": workers,
+            "worker_init_fn": seed_worker,
+            "pin_memory": pin_memory,
+            "persistent_workers": persistent_workers and workers > 0,
+        }
+
     # Create DataLoaders
     train_loader = DataLoader(
         train_dataset,
         batch_size=batch_size,
         shuffle=True,
-        num_workers=num_workers,
-        worker_init_fn=seed_worker,
-        generator=make_generator()
+        drop_last=drop_last_train,
+        generator=make_generator(),
+        **loader_options(num_workers)
     )
 
     val_loader = DataLoader(
         val_dataset,
         batch_size=batch_size,
         shuffle=False,
-        num_workers=num_workers,
-        worker_init_fn=seed_worker,
-        generator=make_generator()
+        generator=make_generator(),
+        **loader_options(eval_num_workers)
     )
 
     test_loader = DataLoader(
         test_dataset,
         batch_size=batch_size,
         shuffle=False,
-        num_workers=num_workers,
-        worker_init_fn=seed_worker,
-        generator=make_generator()
+        generator=make_generator(),
+        **loader_options(eval_num_workers)
     )
 
     return train_loader, val_loader, test_loader
