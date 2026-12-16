@@ -11,6 +11,7 @@ Writes <split>_metrics.json and <split>_predictions.csv to outputs/auto_crop/.
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from torchvision.transforms import InterpolationMode
 
 from src.data.bounding_boxes import crop_square, load_bounding_boxes
 from src.data.localization import find_bird_box
+from src.data.splitting import load_partitions
 from src.data.transforms import ToRGB, get_normalization, get_transforms
 from src.evaluation.metrics import compute_metrics
 from src.models.classifier import BirdClassifier
@@ -30,6 +32,8 @@ from src.models.transfer import ResNet18Encoder
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = REPO_ROOT / "configs" / "auto_crop.yaml"
+OUTPUT_DIR = REPO_ROOT / "outputs" / "auto_crop"
+VIEWS = ("full_photo", "bird_crop", "auto_crop")
 
 
 def load_settings(path=CONFIG_PATH):
@@ -38,10 +42,8 @@ def load_settings(path=CONFIG_PATH):
 
 
 def load_resnet18(checkpoint_path, device="cpu"):
-    """Load an enhanced ResNet18 checkpoint in eval mode."""
-    path = Path(checkpoint_path)
-    if not path.is_absolute():
-        path = REPO_ROOT / path
+    """Load an enhanced ResNet18 checkpoint in eval mode. Relative paths start at the repo root."""
+    path = REPO_ROOT / checkpoint_path
     if not path.is_file():
         raise FileNotFoundError(f"Checkpoint not found: {path}")
 
@@ -156,57 +158,60 @@ def summarize(probabilities, labels):
     }
 
 
+def build_report(results, labels, human_boxes):
+    """Metrics of each view, the paired gain of the automatic crop, and how well it found the birds."""
+    correct = {
+        name: results[name].argmax(axis=1) == labels for name in ("full_photo", "auto_crop")
+    }
+    overlaps = [box_iou(box, human) for box, human in zip(results["boxes"], human_boxes)]
+    return {
+        **{name: summarize(results[name], labels) for name in VIEWS},
+        "auto_crop_vs_full_photo": paired_difference(correct["full_photo"], correct["auto_crop"]),
+        "mean_overlap_with_human_box": round(float(np.mean(overlaps)), 3),
+    }, overlaps
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--split", choices=("val", "test"), default="val")
-    parser.add_argument("--config", default=str(CONFIG_PATH))
-    parser.add_argument("--out", default="outputs/auto_crop")
-    parser.add_argument("--batch-size", type=int, default=32)
     args = parser.parse_args(argv)
 
-    out = Path(args.out)
-    metrics_path = out / f"{args.split}_metrics.json"
-    if args.split == "test" and metrics_path.exists():
-        raise SystemExit(f"The test set was already scored: {metrics_path}")
+    # The settings and the output folder are fixed on purpose: with options for
+    # them, the test set could be scored again or used for tuning
+    metrics_path = OUTPUT_DIR / f"{args.split}_metrics.json"
+    table_path = OUTPUT_DIR / f"{args.split}_predictions.csv"
+    if args.split == "test" and (metrics_path.exists() or table_path.exists()):
+        raise SystemExit(f"The test set was already scored, see {OUTPUT_DIR}")
 
-    from src.data.splitting import load_partitions
-
-    settings = load_settings(args.config)
+    settings = load_settings()
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = load_resnet18(settings["checkpoint"], device)
     dataset = load_partitions()[args.split]
     labels, names = np.array(dataset["label"]), list(dataset["file_name"])
 
-    results = predict_photos(
-        model, (dataset[i]["image"] for i in range(len(dataset))), settings, args.batch_size
-    )
+    results = predict_photos(model, (dataset[i]["image"] for i in range(len(dataset))), settings)
     human_boxes = load_bounding_boxes("configs/cub_bounding_boxes.json")
-    overlaps = [box_iou(box, human_boxes[name]) for box, name in zip(results["boxes"], names)]
-    predictions = {
-        name: results[name].argmax(axis=1) for name in ("full_photo", "bird_crop", "auto_crop")
-    }
+    metrics, overlaps = build_report(results, labels, [human_boxes[name] for name in names])
 
     report = {
         "split": args.split,
         "photos": len(labels),
         "settings": settings,
-        "uses_human_boxes": False,
-        **{name: summarize(results[name], labels) for name in predictions},
-        "auto_crop_vs_full_photo": paired_difference(
-            predictions["full_photo"] == labels, predictions["auto_crop"] == labels
-        ),
-        "mean_overlap_with_human_box": round(float(np.mean(overlaps)), 3),
+        "checkpoint_sha256": hashlib.sha256(
+            (REPO_ROOT / settings["checkpoint"]).read_bytes()
+        ).hexdigest(),
+        **metrics,
     }
     table = pd.DataFrame({
         "file_name": names,
         "label": labels,
-        **{f"{name}_prediction": values for name, values in predictions.items()},
+        **{f"{name}_prediction": results[name].argmax(axis=1) for name in VIEWS},
         **{f"box_{key}": results["boxes"][:, i].round(1) for i, key in enumerate("xywh")},
         "overlap_with_human_box": np.round(overlaps, 3),
     })
 
-    out.mkdir(parents=True, exist_ok=True)
-    table.to_csv(out / f"{args.split}_predictions.csv", index=False)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    table.to_csv(table_path, index=False)
     metrics_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 

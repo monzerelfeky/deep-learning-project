@@ -8,7 +8,7 @@
     "margin": 0.15,
     "full_photo_weight": 0.5
   },
-  "uses_human_boxes": false,
+  "checkpoint_sha256": "f372791b6fa2b675c8100478a57dc822c44d18203c9f6ac3ffd5beb475baf175",
   "full_photo": {
     "accuracy": 0.7842809364548495,
     "top5_accuracy": 0.9581939799331104,

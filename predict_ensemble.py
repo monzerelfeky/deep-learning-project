@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 
@@ -143,7 +143,8 @@ def predict_auto_crop(image_path):
     model = load_resnet18(settings["checkpoint"], DEVICE)
 
     with Image.open(image_path) as image:
-        results = predict_photos(model, [image], settings)
+        # Phone photos can be stored sideways with a rotation note in the file
+        results = predict_photos(model, [ImageOps.exif_transpose(image)], settings)
 
     return torch.from_numpy(results["auto_crop"][0])
 
