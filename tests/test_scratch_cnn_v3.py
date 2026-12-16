@@ -1,5 +1,6 @@
 """Offline unit tests for the Scratch CNN V3 encoder and its training utilities."""
 
+import json
 import math
 
 import pytest
@@ -11,6 +12,7 @@ from src.data.transforms import get_transforms
 from src.models.classifier import BirdClassifier
 from src.models.encoder import BaseEncoder
 from src.models.scratch_cnn_v3 import ScratchCNNEncoderV3
+from src.training import train_scratch_v3
 from src.training.ema import ModelEMA
 from src.training.mixing import MixConfig, MixupCutmix
 from src.training.train_scratch_v3 import (
@@ -178,3 +180,65 @@ def test_basic_policy_is_unchanged_default():
     basic = repr(get_transforms(is_training=True, augmentation="basic"))
     assert default == basic
     assert "TrivialAugmentWide" not in basic
+
+
+class CountingLoader(list):
+    """List of batches that counts how often it is read."""
+
+    reads = 0
+
+    def __iter__(self):
+        self.reads += 1
+        return super().__iter__()
+
+
+@pytest.fixture
+def run_tiny_training(monkeypatch, tmp_path):
+    """Run the real main() for a tiny model on random batches."""
+
+    def make_loader(batches):
+        return CountingLoader(
+            (torch.randn(4, 3, 32, 32), torch.randint(0, 5, (4,))) for _ in range(batches)
+        )
+
+    def run(*overrides):
+        torch.manual_seed(0)
+        loaders = [make_loader(2), make_loader(1), make_loader(1)]
+        monkeypatch.setattr(train_scratch_v3, "create_dataloaders", lambda **_: loaders)
+        result = train_scratch_v3.main([
+            "--config", CONFIG_PATH, "--run-name", "tiny", "--set",
+            f"output_dir={tmp_path.as_posix()}", "num_classes=5", "model.widths=[8,8,8,8]",
+            "model.depths=[1,1,1,1]", "model.stem_width=8", "train.warmup_epochs=1",
+            "tracking.enabled=false", *overrides,
+        ])
+        return result, loaders[2], tmp_path / "tiny"
+
+    return run
+
+
+def test_evaluate_test_false_never_reads_the_test_set(run_tiny_training):
+    result, test_loader, run_dir = run_tiny_training("train.epochs=2", "train.evaluate_test=false")
+
+    assert test_loader.reads == 0
+    assert not (run_dir / "test_predictions.pt").exists()
+    assert (run_dir / "val_predictions.pt").exists()
+    assert "test" not in json.loads((run_dir / "final_metrics.json").read_text(encoding="utf-8"))
+
+    assert set(result) == {"best_val_macro_f1", "best_epoch", "history"}
+    assert [row["epoch"] for row in result["history"]] == [1, 2]
+    best_row = result["history"][result["best_epoch"] - 1]
+    assert result["best_val_macro_f1"] == pytest.approx(
+        max(best_row["val_macro_f1"], best_row["ema_val_macro_f1"])
+    )
+
+    # Running the same command again resumes the finished run and keeps its history
+    resumed, _, _ = run_tiny_training("train.epochs=2", "train.evaluate_test=false")
+    assert [row["epoch"] for row in resumed["history"]] == [1, 2]
+
+
+def test_the_test_set_is_scored_by_default(run_tiny_training):
+    result, test_loader, run_dir = run_tiny_training("train.epochs=1")
+
+    assert test_loader.reads == 1
+    assert (run_dir / "test_predictions.pt").exists()
+    assert {"val", "test", "best_epoch"} <= set(result)

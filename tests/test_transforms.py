@@ -1,3 +1,4 @@
+import pytest
 import torch
 from PIL import Image
 
@@ -192,3 +193,63 @@ def test_denormalize_inverts_normalization():
 
 if __name__ == "__main__":
     test_preprocessing()
+
+
+def test_bird_safe_policy_follows_the_eda_rules():
+
+    from torchvision import transforms as T
+
+    steps = get_transforms(is_training=True, augmentation="bird_safe").transforms
+    by_type = {type(step): step for step in steps}
+
+    assert by_type[T.RandomResizedCrop].scale == (0.4, 1.0)
+    rotation = by_type[T.RandomApply].transforms[1]
+    assert isinstance(rotation, T.RandomRotation)
+    assert rotation.degrees == [-15.0, 15.0]
+    assert by_type[T.ColorJitter].hue is None
+    assert T.RandomErasing in by_type
+
+    # No policy that can invert colors or turn the bird upside down
+    for forbidden in (T.TrivialAugmentWide, T.RandomSolarize, T.RandomPosterize,
+                      T.RandomEqualize, T.RandomInvert, T.RandomVerticalFlip):
+        assert forbidden not in by_type
+
+
+@pytest.mark.parametrize("image_size", [128, 224, 384])
+@pytest.mark.parametrize("photo_size", [(500, 375), (375, 500), (121, 120)])
+def test_bird_safe_leaves_no_black_corners(image_size, photo_size):
+
+    from torchvision import transforms as T
+
+    steps = get_transforms(
+        image_size=image_size, is_training=True, augmentation="bird_safe"
+    ).transforms
+    geometry = T.Compose([
+        step for step in steps
+        if not isinstance(step, (T.ColorJitter, T.Normalize, T.RandomErasing))
+    ])
+    white = Image.new("RGB", photo_size, color=(255, 255, 255))
+
+    rotate = next(step for step in steps if isinstance(step, T.RandomApply))
+    rotate.p = 1.0
+    for angle in (-15.0, 15.0):  # the corners are most exposed here
+        rotate.transforms[1].degrees = [angle, angle]
+        output = geometry(white)
+        assert output.shape == (3, image_size, image_size)
+        assert output.min() > 0.99
+
+
+def test_bird_safe_rejects_a_second_random_erasing():
+
+    with pytest.raises(ValueError, match="random_erasing_p"):
+        get_transforms(is_training=True, augmentation="bird_safe", random_erasing_p=0.2)
+
+
+def test_strong_policy_is_unchanged():
+
+    steps = get_transforms(is_training=True, augmentation="strong").transforms
+
+    assert [type(step).__name__ for step in steps] == [
+        "ToRGB", "RandomResizedCrop", "RandomHorizontalFlip", "TrivialAugmentWide",
+        "ToTensor", "Normalize", "RandomErasing",
+    ]

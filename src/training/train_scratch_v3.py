@@ -17,6 +17,9 @@ What changed from V2 and why (details: docs/scratch_cnn_experiments.md):
 
 Every run is logged to MLflow (params, per-epoch metrics, artefacts) and
 writes a CSV history, a best checkpoint and a final test-metrics JSON.
+
+Set train.evaluate_test=false for experiments and tuning: the run then
+never reads the test set and reports validation results only.
 """
 
 import argparse
@@ -192,6 +195,16 @@ def flatten(config, prefix=""):
         else:
             flat[name] = value
     return flat
+
+
+def read_history(path):
+    """Read history.csv back as numbers, including epochs from before a resume."""
+    with open(path, newline="", encoding="utf-8") as file:
+        return [
+            {key: int(value) if key == "epoch" else float(value)
+             for key, value in row.items() if value != ""}
+            for row in csv.DictReader(file)
+        ]
 
 
 class Tracker:
@@ -467,7 +480,11 @@ def main(argv=None):
         results = {"best_epoch": best["epoch"], "weights_source": best["source"],
                    "num_parameters": num_params}
         del val_batches
-        for split, loader in (("val", val_loader), ("test", test_loader)):
+        evaluate_test = train_cfg.get("evaluate_test", True)
+        splits = [("val", val_loader)]
+        if evaluate_test:
+            splits.append(("test", test_loader))
+        for split, loader in splits:
             logits, labels, tta_logits = predict(best_model, loader, device, channels_last, hflip_tta=True)
             torch.save({"logits": logits, "tta_logits": tta_logits, "labels": labels},
                        output_dir / f"{split}_predictions.pt")
@@ -491,6 +508,10 @@ def main(argv=None):
     except BaseException:
         tracker.end(status="FAILED")
         raise
+
+    if not evaluate_test:
+        return {"best_val_macro_f1": best["macro_f1"], "best_epoch": best["epoch"],
+                "history": read_history(history_path)}
 
     return results
 
