@@ -1,0 +1,51 @@
+seed: 42
+
+data:
+  image_size: 256
+  batch_size: 16
+  num_workers: 2
+  train_augmentation: true
+
+model:
+  encoder_checkpoint: checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt
+  temperature: 0.38
+
+training:
+  epochs: 30
+  mode: frozen
+
+  decoder_lr: 0.0003
+  encoder_lr: 0.00001
+  weight_decay: 0.0001
+
+  patience: 8
+  min_delta: 0.0001
+
+  gradient_clip: 1.0
+  mixed_precision: true
+
+  progressive_stages:
+    1: 0
+    6: 1
+    11: 2
+    16: 3
+
+scheduler:
+  factor: 0.5
+  patience: 3
+  min_lr: 0.0000001
+
+loss:
+  rebalancing: true
+  weights_path: outputs/colorization/color_prior/color_weights.npy
+
+selection:
+  primary_metric: delta_e
+
+tracking:
+  experiment_name: CUB_Color_Bin_Colorization
+  tracking_uri: "file:./mlruns"
+
+output:
+  checkpoint_dir: checkpoints/colorization_bins
+  results_dir: outputs/colorization_bins

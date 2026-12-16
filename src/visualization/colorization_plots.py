@@ -214,3 +214,97 @@ def visualize_predictions(
     plt.close(fig)
 
     model.train(was_training)
+
+
+@torch.no_grad()
+def visualize_color_bin_predictions(
+    model,
+    batch,
+    device,
+    output_path,
+    temperature=0.38,
+    num_samples=12,
+):
+    """Visualize grayscale, color-bin prediction and target."""
+
+    from pathlib import Path
+    import matplotlib.pyplot as plt
+
+    was_training = model.training
+
+    model.eval()
+
+    try:
+
+        l = batch["l"][:num_samples].to(device)
+
+        target_rgb = (
+            batch["rgb"][:num_samples]
+            .detach()
+            .cpu()
+        )
+
+        predicted_rgb = model.colorize(
+            l,
+            temperature=temperature,
+        ).detach().cpu()
+
+        l = l.detach().cpu()
+
+        count = l.shape[0]
+
+        fig, axes = plt.subplots(
+            count,
+            3,
+            figsize=(9, count * 2.7),
+            squeeze=False,
+        )
+
+        for i in range(count):
+
+            axes[i, 0].imshow(
+                l[i, 0],
+                cmap="gray",
+                vmin=0,
+                vmax=1,
+            )
+
+            axes[i, 1].imshow(
+                predicted_rgb[i].permute(1, 2, 0)
+            )
+
+            axes[i, 2].imshow(
+                target_rgb[i].permute(1, 2, 0)
+            )
+
+            for ax in axes[i]:
+                ax.axis("off")
+
+        axes[0, 0].set_title("Grayscale")
+
+        axes[0, 1].set_title(
+            f"Prediction (T={temperature})"
+        )
+
+        axes[0, 2].set_title("Ground truth")
+
+        output_path = Path(output_path)
+
+        output_path.parent.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        fig.tight_layout()
+
+        fig.savefig(
+            output_path,
+            dpi=150,
+            bbox_inches="tight",
+        )
+
+        plt.close(fig)
+
+    finally:
+
+        model.train(was_training)    
