@@ -71,3 +71,4 @@ outputs/final_evaluation/*
 
 # Additional local Python environments
 .venv-*/
+mlruns_backup/
