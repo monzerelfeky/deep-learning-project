@@ -115,6 +115,7 @@ def run_epoch(
     loss_totals = {
         "total": 0.0,
         "l1": 0.0,
+        "chroma_l1": 0.0,
         "perceptual": 0.0,
         "ssim": 0.0,
     }

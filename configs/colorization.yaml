@@ -35,6 +35,7 @@ loss:
   l1_weight: 1.0
   perceptual_weight: 0.0
   ssim_weight: 0.0
+  chroma_alpha: 0.0
 
 tracking:
   experiment_name: CUB_Image_Colorization

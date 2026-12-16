@@ -79,12 +79,50 @@ def compute_colorization_metrics(
         dim=(1, 2)
     )
 
+    # Chroma magnitude in standard CIELAB units.
+    predicted_chroma = torch.linalg.vector_norm(
+        predicted_lab[:, 1:],
+        dim=1,
+    )
+
+    target_chroma = torch.linalg.vector_norm(
+        target_lab[:, 1:],
+        dim=1,
+    )
+
+    chroma_mae = (
+        predicted_chroma - target_chroma
+    ).abs().mean(dim=(1, 2))
+
+    mean_predicted_chroma = predicted_chroma.mean(
+        dim=(1, 2)
+    )
+
+    mean_target_chroma = target_chroma.mean(
+        dim=(1, 2)
+    )
+
+    chroma_ratio = (
+        mean_predicted_chroma + 1.0
+    ) / (
+        mean_target_chroma + 1.0
+    )
+
+    chroma_ratio_error = (
+        chroma_ratio - 1.0
+    ).abs()
+
     return {
         "mae": mae,
         "mse": mse,
         "psnr": psnr,
         "ssim": ssim,
         "delta_e": delta_e,
+        "chroma_mae": chroma_mae,
+        "chroma_ratio": chroma_ratio,
+        "chroma_ratio_error": chroma_ratio_error,
+        "predicted_chroma": mean_predicted_chroma,
+        "target_chroma": mean_target_chroma,
     }
 
 
@@ -104,6 +142,11 @@ class ColorizationMetricTracker:
             "psnr": 0.0,
             "ssim": 0.0,
             "delta_e": 0.0,
+            "chroma_mae": 0.0,
+            "chroma_ratio": 0.0,
+            "chroma_ratio_error": 0.0,
+            "predicted_chroma": 0.0,
+            "target_chroma": 0.0,
         }
 
     def update(

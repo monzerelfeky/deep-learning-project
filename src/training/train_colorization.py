@@ -33,6 +33,7 @@ from src.training.colorization_training import (
 
 from src.visualization.colorization_plots import (
     visualize_predictions,
+    create_diverse_visualization_batch,
 )
 
 
@@ -45,6 +46,12 @@ def parse_args():
     parser.add_argument(
         "--config",
         default="configs/colorization.yaml",
+    )
+
+    parser.add_argument(
+        "--chroma-alpha",
+        type=float,
+        help="Strength of ground-truth chroma weighting.",
     )
 
     parser.add_argument(
@@ -165,6 +172,7 @@ def load_config(args):
         "loss": {
             "perceptual_weight": args.perceptual_weight,
             "ssim_weight": args.ssim_weight,
+            "chroma_alpha": args.chroma_alpha,
         },
     }
 
@@ -522,7 +530,11 @@ def main():
 
         print("Grayscale baseline:", baseline)
 
-        visualization_batch = next(iter(val_loader))
+        visualization_batch = create_diverse_visualization_batch(
+            val_loader.dataset,
+            num_samples=12,
+            seed=seed,
+        )
 
         for epoch in range(
             start_epoch,
@@ -630,6 +642,8 @@ def main():
                 f" | PSNR: {val_psnr:.3f} dB"
                 f" | SSIM: {val_metrics['ssim']:.4f}"
                 f" | MAE: {val_metrics['mae']:.5f}"
+                f" | Chroma MAE: {val_metrics['chroma_mae']:.4f}"
+                f" | Chroma ratio: {val_metrics['chroma_ratio']:.4f}"
                 f" | Time: {elapsed:.1f}s"
             )
 
@@ -693,6 +707,7 @@ def main():
                     output_path=(
                         results_dir / "best_predictions.png"
                     ),
+                    num_samples=12,
                 )
 
                 print("New best model saved.")

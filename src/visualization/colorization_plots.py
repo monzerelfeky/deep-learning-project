@@ -6,6 +6,8 @@ import matplotlib.pyplot as plt
 import torch
 
 from src.data.color_space import normalized_lab_to_rgb
+from torch.utils.data import default_collate
+
 
 
 def visualize_colorization_samples(
@@ -86,6 +88,43 @@ def visualize_colorization_samples(
 
     print(f"Saved visualization: {output_path}")
 
+
+def create_diverse_visualization_batch(
+    dataset,
+    num_samples=12,
+    seed=42,
+):
+    """Select a reproducible sample of distinct bird classes."""
+
+    generator = torch.Generator().manual_seed(seed)
+
+    indices = torch.randperm(
+        len(dataset),
+        generator=generator,
+    ).tolist()
+
+    selected = []
+    seen_labels = set()
+
+    for index in indices:
+        sample = dataset[index]
+        label = int(sample["label"])
+
+        if label in seen_labels:
+            continue
+
+        selected.append(sample)
+        seen_labels.add(label)
+
+        if len(selected) >= num_samples:
+            break
+
+    if not selected:
+        raise RuntimeError(
+            "No visualization samples selected."
+        )
+
+    return default_collate(selected)
 
 @torch.no_grad()
 def visualize_predictions(
