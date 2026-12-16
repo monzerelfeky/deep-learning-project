@@ -43,7 +43,8 @@ def create_datasets(
     split_path=None,
     config_path=None,
     partitions=None,
-    return_file_name=False
+    return_file_name=False,
+    train_augmentation=True
 ):
     """
     Create the train, validation and test CUBDatasets.
@@ -56,11 +57,14 @@ def create_datasets(
     train_dataset, val_dataset, test_dataset
     """
 
+    if not isinstance(train_augmentation, bool):
+        raise ValueError("train_augmentation must be a boolean.")
+
     # Training transforms
     train_transform = get_transforms(
         model_type=model_type,
         image_size=image_size,
-        is_training=True
+        is_training=train_augmentation
     )
 
     # Validation and test transforms
@@ -104,7 +108,8 @@ def create_dataloaders(
     seed=42,
     return_file_name=False,
     config_path=None,
-    partitions=None
+    partitions=None,
+    train_augmentation=True
 ):
     """
     Create reproducible PyTorch DataLoaders.
@@ -132,7 +137,8 @@ def create_dataloaders(
         split_path=split_path,
         config_path=config_path,
         partitions=partitions,
-        return_file_name=return_file_name
+        return_file_name=return_file_name,
+        train_augmentation=train_augmentation
     )
 
     def make_generator():
