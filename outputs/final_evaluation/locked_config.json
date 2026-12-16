@@ -1,0 +1,34 @@
+{
+    "dataset": "CUB-200-2011",
+    "num_classes": 200,
+    "selection_metric": "validation_macro_f1",
+    "validation_samples": 598,
+    "expected_test_samples": 5794,
+    "full_image_model": {
+        "name": "resnet18_enhanced_strong_regularization",
+        "method": "standard",
+        "requires_bbox": false
+    },
+    "bbox_model": {
+        "name": "resnet18_enhanced_bbox",
+        "method": "multicrop",
+        "requires_bbox": true
+    },
+    "best_ensemble": {
+        "requires_bbox": true,
+        "members": [
+            {
+                "name": "resnet18_enhanced_strong_regularization",
+                "method": "standard",
+                "weight": 0.3
+            },
+            {
+                "name": "resnet18_enhanced_bbox",
+                "method": "multicrop",
+                "weight": 0.7
+            }
+        ],
+        "validation_accuracy": 0.8076923076923077,
+        "validation_macro_f1": 0.8037896825396825
+    }
+}

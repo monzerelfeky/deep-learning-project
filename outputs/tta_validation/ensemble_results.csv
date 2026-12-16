@@ -1,0 +1,10 @@
+ensemble,method,requires_bbox,accuracy,macro_f1
+Strong + BBox,multicrop,True,0.8010033444816054,0.7956944444444445
+Strong + BBox,standard,True,0.7976588628762542,0.7936706349206349
+Strong + BBox,flip,True,0.7959866220735786,0.7908849206349207
+All three models,multicrop,True,0.794314381270903,0.7872619047619048
+All three models,flip,True,0.7892976588628763,0.7846547619047618
+All three models,standard,True,0.7842809364548495,0.781329365079365
+Full-image ensemble,standard,False,0.7809364548494984,0.7768492063492064
+Full-image ensemble,flip,False,0.774247491638796,0.7669166666666666
+Full-image ensemble,multicrop,False,0.7658862876254181,0.7563174603174602

@@ -1,0 +1,4 @@
+model,method,accuracy,macro_f1
+resnet18_enhanced_bbox,standard,0.7709030100334449,0.7681904761904762
+resnet18_enhanced_bbox,flip,0.7759197324414716,0.770686507936508
+resnet18_enhanced_bbox,multicrop,0.7876254180602007,0.784108225108225

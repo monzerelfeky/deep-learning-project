@@ -17,10 +17,12 @@ class BirdClassifier(nn.Module):
         self,
         encoder: BaseEncoder,
         num_classes: int = 200,
+        dropout: float = 0.0,
     ):
         super().__init__()
 
         self.encoder = encoder
+        self.dropout = nn.Dropout(p=dropout)
         self.classifier = nn.Linear(
             in_features=encoder.out_dim,
             out_features=num_classes,
@@ -32,6 +34,6 @@ class BirdClassifier(nn.Module):
         Output: [B, 200] unnormalized class logits
         """
         features = self.encoder(x)
-        logits = self.classifier(features)
+        logits = self.classifier(self.dropout(features))
 
         return logits

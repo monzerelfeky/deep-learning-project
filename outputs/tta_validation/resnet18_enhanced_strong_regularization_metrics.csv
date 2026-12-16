@@ -1,0 +1,4 @@
+model,method,accuracy,macro_f1
+resnet18_enhanced_strong_regularization,standard,0.7842809364548495,0.7777261904761904
+resnet18_enhanced_strong_regularization,flip,0.7792642140468228,0.769968253968254
+resnet18_enhanced_strong_regularization,multicrop,0.774247491638796,0.766547619047619
