@@ -434,10 +434,10 @@ augmentation. The test set was not used. Results: `outputs/training/scratch_v3_b
 | `strong` | 65.7% | 0.650 | 177 | 91.9% |
 | `bird_safe` | 68.1% | 0.673 | 146 | 99.4% |
 
-**It is a tie.** Before training, we decided that only a gap of at least 5 points would count as a win, because one run
-each on 598 photos can't show less than that reliably. This gap is 2.3 points, and 1.5 points on average over the last
-50 epochs. `strong` therefore stays the default, and
-its 67.98% stays the test result of the scratch CNN.
+**It is a tie.** Before training, we decided that a win needs a gap of at least 5 points and a 95% interval that excludes
+zero, because one run each on 598 photos can't reliably show less. Here the gap is 2.3 points, with an interval of -0.5 to
++5.4: `bird_safe` alone is right on 46 photos, `strong` alone on 32. Over the last 50 epochs the average gap is 1.5
+points. `strong` therefore stays the default, and its 67.98% stays the test result of the scratch CNN.
 
 `bird_safe` learns faster, but it is easier to memorize: its training accuracy reaches 99%, and its validation accuracy
 stops improving after epoch 146. Following the EDA rules did not hurt, so it is worth another test, with several seeds
