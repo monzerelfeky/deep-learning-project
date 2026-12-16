@@ -1,0 +1,44 @@
+# Grid Search, Random Search and Optuna for Scratch CNN V3. Explained in docs/tuning.md.
+# Run:  python -m src.training.tune --config configs/tuning_v3.yaml --strategy grid
+# Methods: grid, random, optuna, current (the settings used now, as a reference)
+
+experiment:
+  name: cub200-tuning-v3
+  seed: 42
+  output_dir: outputs/tuning_v3
+
+model:
+  architecture: ScratchCNNEncoderV3
+
+data:
+  num_workers: 4
+
+training:
+  base_config: configs/scratch_v3.yaml
+  epochs: 25                                # the full run uses 200
+  overrides:                                # the full run's schedule, shortened to fit 25 epochs
+    train.warmup_epochs: 2
+    regularization.mix_off_last_epochs: 1
+
+tuning:
+  metric: val_macro_f1
+  mode: maximize
+  repeat_seeds: [43, 44, 45]                # the best settings run again, to measure luck
+  strategies:
+    current:
+      optimizer.lr: [0.05]
+      optimizer.weight_decay: [0.0005]
+      regularization.mix_prob: [0.6]
+    grid:                                   # 2 x 2 x 2 = 8 trials
+      optimizer.lr: [0.03, 0.08]
+      optimizer.weight_decay: [0.0002, 0.0006]
+      regularization.mix_prob: [0.3, 0.7]
+    random: &ranges
+      n_iter: 8
+      optimizer.lr: {low: 0.02, high: 0.12, scale: log}
+      optimizer.weight_decay: {low: 0.0001, high: 0.001, scale: log}
+      regularization.mix_prob: {low: 0.2, high: 0.8}
+    optuna: *ranges
+  optuna:
+    startup_trials: 4                       # Optuna's default of 10 would make all 8 trials random
+    first_prune_epoch: 12                   # earlier scores are too low to judge a trial

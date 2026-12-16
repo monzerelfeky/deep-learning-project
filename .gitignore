@@ -75,3 +75,7 @@ outputs/final_evaluation/*
 # Automatic bird crop and error analysis
 !outputs/auto_crop/
 !outputs/error_analysis/
+
+# Hyperparameter tuning
+!outputs/tuning_v3/
+!outputs/tuning_resnet18/
