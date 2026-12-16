@@ -17,10 +17,14 @@ class BirdClassifier(nn.Module):
         self,
         encoder: BaseEncoder,
         num_classes: int = 200,
+        dropout: float = 0.0,
     ):
         super().__init__()
 
         self.encoder = encoder
+        # Optional dropout on the pooled features (identity when 0, so
+        # existing checkpoints keep their state_dict keys)
+        self.dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
         self.classifier = nn.Linear(
             in_features=encoder.out_dim,
             out_features=num_classes,
@@ -32,6 +36,6 @@ class BirdClassifier(nn.Module):
         Output: [B, 200] unnormalized class logits
         """
         features = self.encoder(x)
-        logits = self.classifier(features)
+        logits = self.classifier(self.dropout(features))
 
         return logits
