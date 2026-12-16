@@ -58,6 +58,9 @@ def prepare():
     run(sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt", cwd=REPO_DIR)
     run(sys.executable, "-c", GPU_CHECK)  # the install must not replace CUDA PyTorch
     run(sys.executable, "-c", "import optuna, mlflow; print(optuna.__version__, mlflow.__version__)")
+    # Download the photos now, so a slow download can't use up a step's time limit
+    run(sys.executable, "-c", "from src.data.splitting import load_partitions; load_partitions()",
+        cwd=REPO_DIR)
 
 
 def link_results():
@@ -103,13 +106,13 @@ def main():
     # Quick check of every step first, so a broken step is known within minutes
     working, configs_seen = [], set()
     for config, strategy in JOBS[JOB]:
-        ok = job.attempt(config, strategy, "--smoke", timeout=SMOKE_TIMEOUT)
-        if ok and config not in configs_seen:
-            ok = job.attempt(config, strategy, "--smoke", "--repeat-best", timeout=SMOKE_TIMEOUT)
-        configs_seen.add(config)
-        if ok:
+        if job.attempt(config, strategy, "--smoke", timeout=SMOKE_TIMEOUT):
             working.append((config, strategy))
-    (REPO_DIR / "mlflow.db").unlink(missing_ok=True)
+            if config not in configs_seen:  # only a warning: the search itself works
+                job.attempt(config, strategy, "--smoke", "--repeat-best", timeout=SMOKE_TIMEOUT)
+            configs_seen.add(config)
+    for database in (REPO_DIR / "mlflow.db", OUTPUT_DIR / f"mlflow_{JOB}.db"):
+        database.unlink(missing_ok=True)  # holds only quick checks so far
 
     for config, strategy in working:
         # An unfinished search has no real best settings to repeat
