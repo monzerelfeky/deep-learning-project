@@ -1141,7 +1141,7 @@ def step_resolution(ctx: EDAContext):
 # --------------------------------------------------------------------------
 POLICY_DRAWS = 2000  # random draws per policy for the black-area estimate
 POLICY_PHOTOS = 300  # training photos per policy for the color estimate
-COLOR_SHIFT_LIMIT = 5  # points of red, green or blue; enough to see a different tint
+COLOR_SHIFT_LIMIT = 5  # points of red, green or blue in the photo's average color
 
 
 def policy_steps(policy: str, skip=()) -> list:

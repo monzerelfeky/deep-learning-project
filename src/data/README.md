@@ -111,7 +111,7 @@ The augmentation applies to training images only. `get_transforms(augmentation=.
 | Policy | Used by | What it does |
 | --- | --- | --- |
 | `basic` (default) | ResNet18, early CNNs | The gentle changes in the next table |
-| `strong` | Scratch CNN V3 | Wider crops (0.4-1.0), one random TrivialAugment change, random erasing. Can rotate far and invert colors |
+| `strong` | Scratch CNN V3 | Wider crops (0.4-1.0), one random TrivialAugment change, random erasing. Sometimes rotates far or inverts bright colors |
 | `bird_safe` | Experiment | The crops and erasing of `strong`, but at most 15° of rotation, mirrored edges instead of black corners, and no inverted colors |
 
 `python -m src.data.eda --steps policies` draws all three and measures them.

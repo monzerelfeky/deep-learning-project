@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parent
 from src.models.classifier import BirdClassifier
 from src.models.transfer import ResNet18Encoder
 from src.data.bounding_boxes import crop_bounding_box
-from src.evaluation.auto_crop import load_resnet18, load_settings, predict_photos
 from src.evaluation.tta import TTATransform
 
 
@@ -137,6 +136,9 @@ def predict_auto_crop(image_path):
 
     Needs no bounding box, so it works on any photo.
     """
+
+    # Imported here because it loads the dataset libraries, which the other modes don't need
+    from src.evaluation.auto_crop import load_resnet18, load_settings, predict_photos
 
     settings = load_settings()
 

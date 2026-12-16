@@ -1,0 +1,9 @@
+split,size_quarter,photos,full_photo_%,auto_crop_%,gain_points,low,high
+val,smallest quarter,150,74.0,82.7,8.67,4.0,13.33
+val,second quarter,149,79.2,77.2,-2.01,-4.7,0.0
+val,third quarter,149,84.6,85.9,1.34,-1.34,4.03
+val,largest quarter,150,76.0,78.7,2.67,0.0,6.0
+test,smallest quarter,1449,75.4,78.4,2.97,1.59,4.42
+test,second quarter,1448,79.8,81.3,1.52,0.55,2.49
+test,third quarter,1448,82.4,82.3,-0.07,-0.9,0.69
+test,largest quarter,1449,80.9,81.7,0.83,0.0,1.66

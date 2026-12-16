@@ -60,8 +60,8 @@ Or let the model find the bird and zoom in on it, which is more accurate and nee
 ## Training
 
 Run commands from the repository root. No custom PYTHONPATH is required.
-Give every run its own --run-name. Without it, all three use the same default name, and the second run stops
-because its files already exist.
+Give every run a new --run-name. A run stops if its history file already exists in outputs/training/, and without
+--run-name all configs use the same default name.
 
 Enhanced training:
 
@@ -69,11 +69,11 @@ Enhanced training:
 
 Bounding-box training:
 
-    python -m src.training.train_resnet18_enhanced --config configs/transfer_bbox.yaml --mode finetune --run-name resnet18_enhanced_bbox
+    python -m src.training.train_resnet18_enhanced --config configs/transfer_bbox.yaml --mode finetune --run-name resnet18_enhanced_bbox_rerun
 
 Stronger regularization training:
 
-    python -m src.training.train_resnet18_enhanced --config configs/transfer_strong_regularization.yaml --mode finetune --run-name resnet18_enhanced_strong_regularization
+    python -m src.training.train_resnet18_enhanced --config configs/transfer_strong_regularization.yaml --mode finetune --run-name resnet18_enhanced_strong_regularization_rerun
 
 ## Experiment Results
 

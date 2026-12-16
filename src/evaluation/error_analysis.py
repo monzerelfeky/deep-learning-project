@@ -4,7 +4,9 @@ Explain where the ResNet18 classifier goes wrong, with and without the automatic
     python -m src.evaluation.auto_crop --split val   # first: saves the predictions
     python -m src.evaluation.error_analysis
 
-Uses validation photos only, so nothing learned here comes from the test set.
+Explores validation photos only. The single exception is a check made afterwards:
+if the automatic crop was scored on the test set, its gain by bird size is
+recomputed from the saved test predictions. No model runs on test photos.
 Writes summary.json, tables and figures to outputs/error_analysis/.
 """
 
@@ -19,9 +21,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+import torch  # noqa: E402
 
 from src.data.bounding_boxes import load_bounding_boxes  # noqa: E402
 from src.data.eda import save_fig  # noqa: E402
+from src.evaluation.auto_crop import load_resnet18, load_settings, paired_difference, predict_photos  # noqa: E402
 
 METHODS = {"full_photo": "full photo", "auto_crop": "full photo + automatic crop"}
 SIZE_NAMES = ["smallest quarter", "second quarter", "third quarter", "largest quarter"]
@@ -72,6 +76,20 @@ def accuracy_by(df, column):
                 "accuracy_%": round(100 * correct / len(part), 1),
                 "low_%": round(100 * low, 1), "high_%": round(100 * high, 1),
             })
+    return pd.DataFrame(rows)
+
+
+def gain_by_size(df, split):
+    """Gain of the automatic crop per bird-size quarter, on the same photos, with a 95% interval."""
+    rows = []
+    for quarter, part in df.groupby("size_quarter", observed=True):
+        gain = paired_difference(part.full_photo_correct, part.auto_crop_correct)
+        rows.append({
+            "split": split, "size_quarter": quarter, "photos": len(part),
+            "full_photo_%": round(100 * part.full_photo_correct.mean(), 1),
+            "auto_crop_%": round(100 * part.auto_crop_correct.mean(), 1),
+            "gain_points": gain["points"], "low": gain["interval_95"][0], "high": gain["interval_95"][1],
+        })
     return pd.DataFrame(rows)
 
 
@@ -142,10 +160,6 @@ def plot_confusions(df, pairs, validation, train, path, limit=6):
 
 def gray_accuracy(validation, labels):
     """Accuracy on the same photos with their color removed."""
-    import torch
-
-    from src.evaluation.auto_crop import load_resnet18, load_settings, predict_photos
-
     settings = load_settings()
     device = "cuda" if torch.cuda.is_available() else "cpu"
     results = predict_photos(
@@ -161,7 +175,7 @@ def gray_accuracy(validation, labels):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
-    parser.add_argument("--predictions", default="outputs/auto_crop/val_predictions.csv")
+    parser.add_argument("--predictions", default="outputs/auto_crop", help="folder with the auto_crop results")
     parser.add_argument("--out", default="outputs/error_analysis")
     args = parser.parse_args(argv)
 
@@ -169,15 +183,20 @@ def main(argv=None):
 
     parts = load_partitions()
     train, validation = parts["train"], parts["val"]
-    predictions = pd.read_csv(args.predictions)
-    if list(predictions.file_name) != list(validation["file_name"]):
-        raise SystemExit("The predictions do not belong to the validation photos. Run auto_crop again.")
+    human_boxes = load_bounding_boxes("configs/cub_bounding_boxes.json")
 
-    df = add_photo_facts(
-        predictions, validation.features["label"].names,
-        [validation[i]["image"].size for i in range(len(validation))],
-        load_bounding_boxes("configs/cub_bounding_boxes.json"),
-    )
+    def facts(split):
+        dataset = parts[split]
+        predictions = pd.read_csv(Path(args.predictions) / f"{split}_predictions.csv")
+        if list(predictions.file_name) != list(dataset["file_name"]):
+            raise SystemExit(f"The saved predictions do not belong to the {split} photos.")
+        sizes = [dataset[i]["image"].size for i in range(len(dataset))]
+        return add_photo_facts(predictions, dataset.features["label"].names, sizes, human_boxes)
+
+    df = facts("val")
+    gains = gain_by_size(df, "val")
+    if (Path(args.predictions) / "test_predictions.csv").exists():
+        gains = pd.concat([gains, gain_by_size(facts("test"), "test")])
     df["overlap"] = pd.cut(df.overlap_with_human_box, OVERLAP_BINS,
                            labels=["under 0.25", "0.25-0.5", "0.5-0.75", "over 0.75"])
     by_size, by_overlap = accuracy_by(df, "size_quarter"), accuracy_by(df, "overlap")
@@ -185,7 +204,7 @@ def main(argv=None):
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    for name, table in (("accuracy_by_bird_size", by_size), ("accuracy_by_crop_overlap", by_overlap),
+    for name, table in (("accuracy_by_bird_size", by_size), ("gain_by_bird_size", gains), ("accuracy_by_crop_overlap", by_overlap),
                         ("errors_by_group", groups), ("confused_pairs", pairs)):
         table.to_csv(out / f"{name}.csv", index=False)
     plot_accuracy(by_size, "size_quarter", out / "accuracy_by_bird_size.png",
@@ -205,7 +224,7 @@ def main(argv=None):
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     print(json.dumps(summary, indent=2))
-    for table in (by_size, by_overlap, groups.head(8), pairs.head(8)):
+    for table in (by_size, gains, by_overlap, groups.head(8), pairs.head(8)):
         print(table.to_string(index=False), "\n")
 
 

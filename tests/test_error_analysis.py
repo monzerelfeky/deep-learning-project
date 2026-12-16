@@ -18,6 +18,7 @@ from src.evaluation.error_analysis import (
     add_photo_facts,
     bird_group,
     confused_pairs,
+    gain_by_size,
     group_table,
     wilson_interval,
 )
@@ -61,6 +62,14 @@ def test_accuracy_by_size(facts):
     assert table.loc[("smallest quarter", "full_photo"), "accuracy_%"] == 50
     assert table.loc[("third quarter", "full_photo"), "accuracy_%"] == 50
     assert table.loc[("third quarter", "auto_crop"), "accuracy_%"] == 100
+
+
+def test_gain_by_size(facts):
+    table = gain_by_size(facts, "val").set_index("size_quarter")
+
+    assert table.loc["smallest quarter", "gain_points"] == 0
+    assert table.loc["third quarter", "gain_points"] == 50
+    assert table.photos.sum() == 8
 
 
 def test_group_table_separates_look_alikes_from_other_errors(facts):
