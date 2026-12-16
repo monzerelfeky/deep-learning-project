@@ -424,6 +424,25 @@ even for people, such as the Brewer and Rusty Blackbird.
 automatic crop). This supports the "no hue change" rule, and it matters for colorization: an encoder trained on color
 photos works much worse on gray input.
 
+### Does `bird_safe` train a better model?
+
+We trained Scratch CNN V3 once more on a Kaggle T4 GPU, with the same settings and seed, and changed only the
+augmentation. The test set was not used. Results: `outputs/training/scratch_v3_bird_safe/`.
+
+| Scratch CNN V3 | Best validation accuracy | Macro-F1 | Best epoch | Training accuracy at the end |
+|---|---|---|---|---|
+| `strong` | 65.7% | 0.650 | 177 | 91.9% |
+| `bird_safe` | 68.1% | 0.673 | 146 | 99.4% |
+
+**It is a tie.** Before training, we decided that only a gap of at least 5 points would count as a win, because one run
+each on 598 photos can't show less than that reliably. This gap is 2.3 points, and 1.5 points on average over the last
+50 epochs. `strong` therefore stays the default, and
+its 67.98% stays the test result of the scratch CNN.
+
+`bird_safe` learns faster, but it is easier to memorize: its training accuracy reaches 99%, and its validation accuracy
+stops improving after epoch 146. Following the EDA rules did not hurt, so it is worth another test, with several seeds
+and stronger regularization.
+
 ### Every choice and its measured effect
 
 Validation accuracy on the same 598 photos, unless noted. A difference under about 5 points between two separate
@@ -434,7 +453,7 @@ training runs can be luck.
 | The model finds small birds hard | Automatic crop | 78.4% → 81.1% (test: 79.6% → 80.9%) | Yes |
 | Birds cover few cells at 224 px | 384 px input for ResNet18 | The same model scores 71.1% at 224 px and 78.4% at 384 px | Yes. Always feed this model 384 px |
 | The scratch CNN saw too little variety | `strong` augmentation, Mixup and CutMix, longer training, larger network | 16.1% (20.9% after tuning) → 65.7%, all changes together | Yes |
-| `strong` breaks two EDA rules | `bird_safe` | @@BIRDSAFE@@ | @@KEEP@@ |
+| `strong` breaks two EDA rules | `bird_safe` | 65.7% → 68.1%, one run each: a tie by our 5-point rule | Not yet. `strong` stays the default |
 | Human-drawn boxes center the bird | Ensemble with a bounding-box model | 78.4% → 80.8% | Only when boxes are available |
 | Looking at the center more closely | Center zoom, averaged with the full photo | 78.4% → 77.6% | No |
 | Several views of the same photo | Flip, and five crops with flips | 78.4% → 77.9% and 77.4% | No |
