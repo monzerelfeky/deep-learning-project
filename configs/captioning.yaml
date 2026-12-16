@@ -1,0 +1,69 @@
+# Task 2.2: image captioning with a frozen encoder and an autoregressive decoder.
+# Run:      python -m src.training.train_captioning --config configs/captioning.yaml
+# LSTM:     ... --set decoder.type=lstm --run-name lstm_scratch_v3
+# Other encoder: ... --set encoder.checkpoint=checkpoints/resnet18/<run>/best_model.pt
+
+run_name: transformer_scratch_v3
+output_dir: checkpoints/captioning
+seed: 42
+
+encoder:
+  # Any Scratch CNN V3 or ResNet18 classification checkpoint. It stays frozen.
+  checkpoint: checkpoints/scratch_cnn_v3/scratch_v3_final/best_model.pt
+  image_size: 224
+  feature_cache: outputs/captioning/features
+  train_views: [center, hflip]   # mirrored copy = free augmentation (captions rarely say left/right)
+
+text:
+  min_freq: 5                    # rarer words become <unk> (EDA)
+  max_words: 32                  # 99th percentile; longer training captions are dropped, not cut
+
+decoder:
+  type: transformer              # transformer | lstm
+  transformer:
+    d_model: 512
+    num_layers: 3
+    num_heads: 8
+    ff_dim: 2048
+    dropout: 0.3
+  lstm:
+    embed_dim: 512
+    hidden_dim: 512
+    attention_dim: 512
+    dropout: 0.5
+
+train:
+  epochs: 30
+  batch_size: 128
+  lr: 0.0003
+  min_lr: 0.000003
+  weight_decay: 0.01             # not applied to norms, biases and position embeddings
+  warmup_epochs: 1
+  grad_clip: 2.0
+  label_smoothing: 0.1
+  attention_reg: 1.0             # doubly stochastic attention penalty (LSTM only)
+  patience: 30                   # = no early stopping: CIDEr-D is noisy mid-schedule; best epoch is still kept
+  evaluate_test: true            # false for experiments: never touch the test set
+
+scst:
+  # Stage 2: self-critical sequence training on CIDEr-D (fights template captions)
+  enabled: true
+  epochs: 15
+  lr: 0.00002
+  batch_size: 64                 # images per step; num_samples captions each
+  num_samples: 5                 # baseline = mean reward of the other 4 samples
+  patience: 4
+
+decoding:
+  # Tried on validation after training; the best one is used for test and saved.
+  strategies:
+    - {name: greedy}
+    - {name: beam3, beam_size: 3, length_penalty: 0.7}
+    - {name: beam5, beam_size: 5, length_penalty: 0.7}
+    - {name: beam3_norepeat, beam_size: 3, length_penalty: 0.7, no_repeat_ngram: 3}
+  meteor: true                   # final evaluation only (needs Java)
+
+tracking:
+  enabled: true
+  experiment: cub200-captioning
+  uri: sqlite:///mlflow.db
