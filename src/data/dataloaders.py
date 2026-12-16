@@ -4,6 +4,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from src.data.bounding_boxes import load_bounding_boxes
 from src.data.dataset import CUBDataset
 from src.data.splitting import load_partitions
 from src.data.transforms import get_transforms
@@ -45,7 +46,11 @@ def create_datasets(
     partitions=None,
     return_file_name=False,
     train_augmentation=True,
-    augmentation="basic"
+    random_erasing_p: float = 0.0,
+    use_bbox=False,
+    bbox_path=None,
+    bbox_margin=0.15,
+    augmentation="basic",
 ):
     """
     Create the train, validation and test CUBDatasets.
@@ -66,6 +71,7 @@ def create_datasets(
         model_type=model_type,
         image_size=image_size,
         is_training=train_augmentation,
+        random_erasing_p=random_erasing_p if train_augmentation else 0.0,
         augmentation=augmentation
     )
 
@@ -79,23 +85,37 @@ def create_datasets(
     if partitions is None:
         partitions = load_partitions(split_path, config_path)
 
+    bbox_mapping = None
+
+    if use_bbox:
+        if bbox_path is None:
+            raise ValueError("bbox_path is required.")
+
+        bbox_mapping = load_bounding_boxes(bbox_path)
+
     # Wrap subsets as PyTorch datasets
     train_dataset = CUBDataset(
         partitions["train"],
         transform=train_transform,
-        return_file_name=return_file_name
+        return_file_name=return_file_name,
+        bbox_mapping=bbox_mapping,
+        bbox_margin=bbox_margin
     )
 
     val_dataset = CUBDataset(
         partitions["val"],
         transform=eval_transform,
-        return_file_name=return_file_name
+        return_file_name=return_file_name,
+        bbox_mapping=bbox_mapping,
+        bbox_margin=bbox_margin
     )
 
     test_dataset = CUBDataset(
         partitions["test"],
         transform=eval_transform,
-        return_file_name=return_file_name
+        return_file_name=return_file_name,
+        bbox_mapping=bbox_mapping,
+        bbox_margin=bbox_margin
     )
 
     return train_dataset, val_dataset, test_dataset
@@ -112,6 +132,10 @@ def create_dataloaders(
     config_path=None,
     partitions=None,
     train_augmentation=True,
+    random_erasing_p=0.0,
+    use_bbox=False,
+    bbox_path=None,
+    bbox_margin=0.15,
     augmentation="basic",
     pin_memory=False,
     persistent_workers=False,
@@ -162,6 +186,10 @@ def create_dataloaders(
         partitions=partitions,
         return_file_name=return_file_name,
         train_augmentation=train_augmentation,
+        random_erasing_p=random_erasing_p,
+        use_bbox=use_bbox,
+        bbox_path=bbox_path,
+        bbox_margin=bbox_margin,
         augmentation=augmentation
     )
 

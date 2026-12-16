@@ -28,6 +28,7 @@ class ResNet18Encoder(BaseEncoder):
 
         weights = ResNet18_Weights.DEFAULT if pretrained else None
         network = resnet18(weights=weights)
+        self.freeze_bn_stats = False
 
         # Keep only the convolutional backbone. The 1000-class ImageNet head
         # is intentionally discarded; BirdClassifier adds a 200-class head.
@@ -68,17 +69,64 @@ class ResNet18Encoder(BaseEncoder):
             self.backbone.eval()
 
     def train(self, mode: bool = True):
-        """Keep BatchNorm statistics fixed when the backbone is frozen.
+        """Keep frozen BatchNorm statistics fixed during training."""
 
-        ``BirdClassifier.train()`` recursively calls ``train()`` on its encoder.
-        Without this override, BatchNorm running statistics would still change
-        in the frozen-feature experiment even though gradients are disabled.
-        """
         super().train(mode)
+
         if self._frozen:
+
             self.backbone.eval()
+
+        elif mode:
+
+            for module in self.backbone.modules():
+
+                if isinstance(
+                    module,
+                    nn.BatchNorm2d
+                ):
+
+                    frozen = not any(
+                        p.requires_grad
+                        for p in module.parameters()
+                    )
+
+                    if frozen or self.freeze_bn_stats:
+
+                        module.eval()
+
         return self
 
     def forward_features(self, x: torch.Tensor) -> torch.Tensor:
         """Return spatial feature maps without global average pooling."""
         return self.backbone(x)
+
+    def set_trainable_stage(self, stage: int):
+
+        if stage not in (0, 1, 2, 3):
+            raise ValueError("Invalid fine-tuning stage")
+
+        self._frozen = stage == 0
+
+        # Freeze all backbone parameters first
+        for parameter in self.backbone.parameters():
+            parameter.requires_grad_(False)
+
+        if stage == 1:
+
+            # Unfreeze layer4
+            for parameter in self.backbone[7].parameters():
+                parameter.requires_grad_(True)
+
+        elif stage == 2:
+
+            # Unfreeze layer3 and layer4
+            for index in (6, 7):
+                for parameter in self.backbone[index].parameters():
+                    parameter.requires_grad_(True)
+
+        elif stage == 3:
+
+            # Unfreeze everything
+            for parameter in self.backbone.parameters():
+                parameter.requires_grad_(True)

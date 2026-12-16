@@ -22,9 +22,7 @@ class BirdClassifier(nn.Module):
         super().__init__()
 
         self.encoder = encoder
-        # Optional dropout on the pooled features (identity when 0, so
-        # existing checkpoints keep their state_dict keys)
-        self.dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
+        self.dropout = nn.Dropout(p=dropout)
         self.classifier = nn.Linear(
             in_features=encoder.out_dim,
             out_features=num_classes,

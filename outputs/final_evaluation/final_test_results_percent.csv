@@ -1,0 +1,4 @@
+model,requires_bbox,accuracy,macro_precision,macro_recall,macro_f1,weighted_f1,top5_accuracy,correct_predictions,total_samples
+Stronger regularization,False,79.62,80.35,79.84,79.59,79.44,95.37,4613,5794
+Bounding-box + TTA,True,81.76,82.42,81.87,81.7,81.66,95.41,4737,5794
+Weighted ensemble,True,82.72,83.21,82.88,82.64,82.56,95.88,4793,5794

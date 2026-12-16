@@ -106,6 +106,8 @@ def main() -> None:
         default="outputs/training/resnet18_finetune_20ep.csv",
         help="CSV history for fine-tuned ResNet18.",
     )
+    parser.add_argument("--enhanced", default=None, help="Optional enhanced fine-tuning history CSV")
+    parser.add_argument("--enhanced-frozen", default=None)
     parser.add_argument("--out-dir", default="outputs/comparison")
     args = parser.parse_args()
 
@@ -115,6 +117,10 @@ def main() -> None:
         (Path(args.frozen), "ResNet18 frozen backbone"),
         (Path(args.finetune), "ResNet18 fine-tuned"),
     ]
+    if args.enhanced_frozen:
+        experiments.append((Path(args.enhanced_frozen), "Enhanced ResNet18 frozen"))
+    if args.enhanced:
+        experiments.append((Path(args.enhanced), "Enhanced ResNet18 fine-tuned"))
     records = [
         best_validation_row(path, name)
         for path, name in experiments

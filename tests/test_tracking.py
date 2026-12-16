@@ -93,17 +93,12 @@ def test_log_artifact(tracker, tmp_path):
 
     tracker.end_run()
 
-    run = mlflow.get_run(run_id)
-
-    artifact_uri = run.info.artifact_uri
-
-    # Convert the local artifact URI into a filesystem path.
-    if artifact_uri.startswith("file://"):
-        artifact_dir = Path(artifact_uri[7:])
-    else:
-        artifact_dir = Path(artifact_uri)
-
-    saved_artifact = artifact_dir / "test.txt"
+    saved_artifact = Path(
+        mlflow.artifacts.download_artifacts(
+            run_id=run_id,
+            artifact_path="test.txt",
+        )
+    )
 
     assert saved_artifact.exists()
     assert saved_artifact.read_text() == "Member 5 tracking test"

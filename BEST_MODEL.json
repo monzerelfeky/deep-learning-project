@@ -1,0 +1,55 @@
+{
+    "project": "From Pixels to Language",
+    "team": "Team4",
+    "task": "Bird species classification",
+    "dataset": "CUB-200-2011",
+    "num_classes": 200,
+    "architecture": "ResNet18 weighted ensemble",
+    "image_size": 384,
+    "validation_results": {
+        "samples": 598,
+        "accuracy": 0.8076923077,
+        "macro_f1": 0.80379
+    },
+    "test_results": {
+        "samples": 5794,
+        "accuracy": 0.8272,
+        "macro_precision": 0.8321,
+        "macro_recall": 0.8288,
+        "macro_f1": 0.8264,
+        "weighted_f1": 0.8256,
+        "top5_accuracy": 0.9588,
+        "correct_predictions": 4793
+    },
+    "ensemble": {
+        "aggregation": "weighted_probability_average",
+        "members": [
+            {
+                "name": "Stronger regularization",
+                "checkpoint": "checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt",
+                "weight": 0.3,
+                "inference": "standard",
+                "requires_bbox": false
+            },
+            {
+                "name": "Bounding-box + TTA",
+                "checkpoint": "checkpoints/resnet18/resnet18_enhanced_bbox/best_model.pt",
+                "weight": 0.7,
+                "inference": "multicrop",
+                "requires_bbox": true,
+                "bbox_margin": 0.15
+            }
+        ]
+    },
+    "milestone_2_encoder": {
+        "checkpoint": "checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt",
+        "test_accuracy": 0.7962,
+        "requires_bbox": false
+    },
+    "limitations": [
+        "The ensemble requires ground-truth bounding boxes.",
+        "Systematic Grid Search and Random Search are pending.",
+        "The official test set has already been evaluated.",
+        "The original MixUp checkpoint is currently unavailable."
+    ]
+}

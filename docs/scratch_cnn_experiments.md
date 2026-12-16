@@ -127,7 +127,9 @@ Further hyperparameter optimization, transfer learning, Grad-CAM evaluation, and
 
 **Result: 67.98% test accuracy (68.62% with flip-TTA), macro-F1 0.678, top-5 87.8%,
 trained entirely from scratch.** V2 reached 16.05% validation accuracy. V3 also beats the
-frozen ImageNet ResNet18 (60.9% val) and is 5.7 points below the fine-tuned one (71.4% val).
+frozen ImageNet ResNet18 (60.9% val), is 5.7 points below the 20-epoch fine-tuned one (71.4% val)
+and 11.6 points below the enhanced full-image ResNet18 (79.62% test, docs/CLASSIFICATION_README.md).
+That gap is the value of ImageNet pretraining on a dataset with about 27 images per class.
 
 ### 10.1 Diagnosis of V1/V2
 
@@ -180,6 +182,8 @@ frozen ImageNet ResNet18 (60.9% val) and is 5.7 points below the fine-tuned one 
 | Scratch V3 + horizontal-flip TTA | 11.39M | 65.38% | 0.647 | **68.62%** | **0.685** |
 | ResNet18 frozen (ImageNet) | 11.2M | 60.87% | 0.599 | see evaluation | |
 | ResNet18 fine-tuned (ImageNet) | 11.2M | 71.40% | 0.704 | see evaluation | |
+| Enhanced ResNet18, full image (ImageNet) | 11.2M | - | - | 79.62% | - |
+| Enhanced ResNet18 ensemble (uses ground-truth boxes) | 2 x 11.2M | - | - | 82.72% | 0.826 |
 
 Test top-5 accuracy: 87.76% (88.02% with TTA). Test macro-precision 0.686, macro-recall 0.681.
 Best checkpoint: epoch 177, EMA weights. Total training time: 58 minutes on an RTX 3060 Laptop GPU.
