@@ -38,6 +38,7 @@ src/
 ├── models/
 │   ├── encoder.py       BaseEncoder — the contract every backbone implements
 │   ├── scratch_cnn.py   4-block CNN trained from scratch
+│   ├── scratch_cnn_v3.py  SE-ResNet-18-D trained from scratch (final scratch encoder, [B,512,7,7])
 │   ├── transfer.py      ResNet18 (ImageNet-pretrained) encoder
 │   ├── classifier.py    Encoder + linear head → logits [B, 200]
 │   └── factory.py       build_model(config) — the only place models are chosen
@@ -93,6 +94,11 @@ python -m src.cli evaluate --config configs/transfer.yaml --checkpoint outputs/<
 python -m src.cli predict  --config configs/transfer.yaml --checkpoint outputs/<run>/best.pt --image bird.jpg
 python -m src.cli tune     --config configs/tuning.yaml --strategy grid
 python -m src.cli gradcam  --config configs/transfer.yaml --checkpoint outputs/<run>/best.pt --num-samples 8
+
+# Scratch CNN V3 (final from-scratch encoder; ~45 min on an RTX 3060 laptop GPU)
+python -m src.training.train_scratch_v3 --config configs/scratch_v3.yaml
+python -m src.training.train_scratch_v3 --config configs/scratch_v3.yaml --set train.epochs=40 --run-name quick
+python -m src.visualization.scratch_v3_report --run-dir checkpoints/scratch_cnn_v3/scratch_v3_final
 
 python -m pytest tests/ -v                      # all tests
 python -m pytest tests/ -v -m "not integration" # offline unit tests (no dataset download)
