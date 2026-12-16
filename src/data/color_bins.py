@@ -215,3 +215,28 @@ class LABColorBins(nn.Module):
             reconstructed.permute(0, 3, 1, 2)
             / AB_SCALE
         )
+
+@torch.no_grad()
+def prepare_color_bin_targets(
+    ab,
+    color_bins,
+    output_size,
+):
+    """Downsample normalized AB and create sparse targets."""
+
+    if ab.ndim != 4 or ab.shape[1] != 2:
+        raise ValueError(
+            "Expected AB tensor [B, 2, H, W]."
+        )
+
+    ab_downsampled = F.interpolate(
+        ab.float(),
+        size=output_size,
+        mode="area",
+    )
+
+    indices, weights = color_bins.encode(
+        ab_downsampled
+    )
+
+    return indices, weights    
