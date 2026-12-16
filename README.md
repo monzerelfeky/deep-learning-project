@@ -88,6 +88,11 @@ python -m src.data.eda --out outputs/eda --fetch-cub-meta           # all steps;
 python -m src.data.eda --out outputs/eda --steps captions augment   # only some steps
 python -m src.data.eda --out outputs/eda_test --sample 200          # quick test on 200 images per split
 
+# Automatic bird crop: the best ResNet18 result without human-drawn boxes (needs its checkpoint)
+python predict_ensemble.py --image bird.jpg --auto-crop
+python -m src.evaluation.auto_crop --split val                      # metrics in outputs/auto_crop/
+python -m src.evaluation.error_analysis                             # where the model goes wrong, and why
+
 python -m src.cli train    --config configs/scratch.yaml
 python -m src.cli train    --config configs/transfer.yaml --set train.lr=0.0001
 python -m src.cli evaluate --config configs/transfer.yaml --checkpoint outputs/<run>/best.pt

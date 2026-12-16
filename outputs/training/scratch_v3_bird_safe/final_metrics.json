@@ -1,0 +1,21 @@
+{
+  "best_epoch": 146,
+  "weights_source": "ema",
+  "num_parameters": 11388456,
+  "val": {
+    "loss": 1.5461257696151733,
+    "accuracy": 0.6806020066889632,
+    "top5_accuracy": 0.8695651888847351,
+    "macro_f1": 0.6728253968253969,
+    "macro_precision": 0.7119999999999999,
+    "macro_recall": 0.6816666666666665
+  },
+  "val_tta": {
+    "loss": 1.5443167686462402,
+    "accuracy": 0.6705685618729097,
+    "top5_accuracy": 0.8695651888847351,
+    "macro_f1": 0.6639444444444444,
+    "macro_precision": 0.7041071428571428,
+    "macro_recall": 0.6716666666666665
+  }
+}

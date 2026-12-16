@@ -166,7 +166,7 @@ That gap is the value of ImageNet pretraining on a dataset with about 27 images 
 | Schedule | 5 warmup epochs + cosine to 1e-5, 200 epochs | Warmup avoids early divergence with a large lr and zero-init BN |
 | Loss | Cross-entropy, label smoothing 0.1 | Calibration; V2 was over-confident |
 | Mixup / CutMix | α=0.2 / α=1.0, on 60% of batches, off for the last 10 epochs | Strongest regulariser for small data; final clean epochs re-align with test images |
-| Augmentation (`strong`) | RandomResizedCrop(scale 0.4-1), h-flip, TrivialAugmentWide, RandomErasing(p=0.25) | 0.4 keeps 84% of the bird on average (EDA §6); TrivialAugment has no hue op (EDA: hue changes species) |
+| Augmentation (`strong`) | RandomResizedCrop(scale 0.4-1), h-flip, TrivialAugmentWide, RandomErasing(p=0.25) | 0.4 keeps 84% of the bird on average (EDA §6); TrivialAugment has no hue op, but its color ops, mostly Equalize and Solarize, still clearly shift the colors of about 8% of images (EDA §10) |
 | EMA of weights | decay 0.999 | Smooths SGD noise; the EMA weights were best for most of training |
 | Selection | best validation macro-F1 over raw and EMA weights | Team-wide selection metric |
 | Precision | AMP fp16 | About 2x faster on an RTX 3060 |

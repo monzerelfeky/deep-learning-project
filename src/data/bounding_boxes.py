@@ -61,3 +61,32 @@ def crop_bounding_box(image, bbox, margin=0.15):
         raise ValueError("Invalid crop coordinates.")
 
     return image.crop((left, top, right, bottom))
+
+
+def crop_square(image, bbox, margin=0.15):
+    """
+    Crop a square around the bird box, shifted to stay inside the photo.
+
+    Unlike crop_bounding_box, the result needs no center crop afterwards,
+    so the bird is not cut a second time. If the square is larger than the
+    photo's shorter side, the crop keeps that whole side instead.
+    """
+
+    if not math.isfinite(margin) or margin < 0:
+        raise ValueError("Invalid bounding-box margin.")
+
+    x, y, width, height = map(float, bbox)
+
+    if not all(math.isfinite(v) for v in (x, y, width, height)) or width <= 0 or height <= 0:
+        raise ValueError(f"Invalid bounding box: {bbox}")
+
+    side = min(max(width, height) * (1 + 2 * margin), max(image.size))
+    left = min(max(x + width / 2 - side / 2, 0), max(image.width - side, 0))
+    top = min(max(y + height / 2 - side / 2, 0), max(image.height - side, 0))
+
+    return image.crop((
+        int(left),
+        int(top),
+        int(min(left + side, image.width)),
+        int(min(top + side, image.height)),
+    ))

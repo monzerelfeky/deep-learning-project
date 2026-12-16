@@ -1,0 +1,217 @@
+Loading CUB dataset: train (Multimodal-Fatima/CUB_train @ bd39889)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Dataset loaded successfully!
+Total samples: 5994
+Loading CUB dataset: test (Multimodal-Fatima/CUB_test @ 82447a4)
+Dataset loaded successfully!
+Total samples: 5794
+Excluded 3 records: 1 from train, 2 from validation
+Caching the validation set ...
+Device: cuda | parameters: 11,388,456 | run: scratch_v3_bird_safe
+2026/12/16 14:59:53 INFO mlflow.store.db.utils: Creating initial MLflow database tables...
+2026/12/16 14:59:53 INFO mlflow.store.db.utils: Updating database tables
+2026/12/16 14:59:57 INFO mlflow.tracking.fluent: Experiment with name 'cub200-scratch-cnn-v3' does not exist. Creating a new experiment.
+[  1/200] lr 0.0100 | train loss 5.340 acc 0.61% | val loss 5.249 acc 1.67% F1 0.0092 | EMA acc 2.01% F1 0.0094 | 23s
+[  2/200] lr 0.0200 | train loss 5.234 acc 1.38% | val loss 5.109 acc 1.67% F1 0.0066 | EMA acc 1.51% F1 0.0047 | 20s
+[  3/200] lr 0.0300 | train loss 5.139 acc 1.97% | val loss 5.032 acc 3.85% F1 0.0154 | EMA acc 3.51% F1 0.0163 | 20s
+[  4/200] lr 0.0400 | train loss 5.075 acc 2.75% | val loss 4.959 acc 2.68% F1 0.0114 | EMA acc 4.18% F1 0.0250 | 20s
+[  5/200] lr 0.0500 | train loss 5.023 acc 2.94% | val loss 4.860 acc 4.18% F1 0.0221 | EMA acc 4.85% F1 0.0288 | 20s
+[  6/200] lr 0.0500 | train loss 5.005 acc 3.12% | val loss 5.174 acc 3.85% F1 0.0205 | EMA acc 5.69% F1 0.0348 | 20s
+[  7/200] lr 0.0500 | train loss 4.883 acc 4.04% | val loss 4.803 acc 3.51% F1 0.0266 | EMA acc 7.69% F1 0.0540 | 20s
+[  8/200] lr 0.0500 | train loss 4.880 acc 4.39% | val loss 4.744 acc 4.85% F1 0.0262 | EMA acc 8.03% F1 0.0586 | 20s
+[  9/200] lr 0.0499 | train loss 4.806 acc 5.26% | val loss 4.687 acc 4.68% F1 0.0307 | EMA acc 8.53% F1 0.0662 | 20s
+[ 10/200] lr 0.0499 | train loss 4.748 acc 5.62% | val loss 4.558 acc 7.19% F1 0.0523 | EMA acc 10.37% F1 0.0814 | 20s
+[ 11/200] lr 0.0499 | train loss 4.722 acc 6.08% | val loss 4.566 acc 5.35% F1 0.0334 | EMA acc 10.37% F1 0.0814 | 20s
+[ 12/200] lr 0.0498 | train loss 4.677 acc 6.66% | val loss 4.548 acc 7.36% F1 0.0432 | EMA acc 9.70% F1 0.0766 | 20s
+[ 13/200] lr 0.0498 | train loss 4.653 acc 7.03% | val loss 4.603 acc 5.69% F1 0.0387 | EMA acc 9.53% F1 0.0754 | 20s
+[ 14/200] lr 0.0497 | train loss 4.642 acc 7.74% | val loss 4.537 acc 8.03% F1 0.0584 | EMA acc 9.70% F1 0.0788 | 20s
+[ 15/200] lr 0.0497 | train loss 4.579 acc 8.26% | val loss 4.416 acc 8.36% F1 0.0618 | EMA acc 10.87% F1 0.0884 | 20s
+[ 16/200] lr 0.0496 | train loss 4.540 acc 9.26% | val loss 4.494 acc 7.69% F1 0.0504 | EMA acc 10.54% F1 0.0839 | 21s
+[ 17/200] lr 0.0495 | train loss 4.570 acc 9.11% | val loss 4.402 acc 7.36% F1 0.0535 | EMA acc 10.87% F1 0.0878 | 21s
+[ 18/200] lr 0.0495 | train loss 4.419 acc 10.58% | val loss 4.277 acc 8.70% F1 0.0661 | EMA acc 11.04% F1 0.0882 | 21s
+[ 19/200] lr 0.0494 | train loss 4.311 acc 12.41% | val loss 4.281 acc 11.04% F1 0.0732 | EMA acc 11.87% F1 0.0977 | 21s
+[ 20/200] lr 0.0493 | train loss 4.405 acc 10.53% | val loss 4.318 acc 8.70% F1 0.0589 | EMA acc 12.37% F1 0.0986 | 21s
+[ 21/200] lr 0.0492 | train loss 4.309 acc 12.80% | val loss 3.992 acc 12.88% F1 0.0975 | EMA acc 12.37% F1 0.0962 | 20s
+[ 22/200] lr 0.0491 | train loss 4.160 acc 14.58% | val loss 3.850 acc 14.21% F1 0.1181 | EMA acc 14.05% F1 0.1085 | 20s
+[ 23/200] lr 0.0490 | train loss 4.158 acc 16.50% | val loss 4.080 acc 11.04% F1 0.0874 | EMA acc 14.21% F1 0.1106 | 21s
+[ 24/200] lr 0.0488 | train loss 4.077 acc 18.02% | val loss 3.760 acc 17.39% F1 0.1395 | EMA acc 16.39% F1 0.1281 | 21s
+[ 25/200] lr 0.0487 | train loss 4.119 acc 16.57% | val loss 3.807 acc 16.22% F1 0.1381 | EMA acc 17.06% F1 0.1400 | 21s
+[ 26/200] lr 0.0486 | train loss 4.008 acc 18.47% | val loss 3.695 acc 17.56% F1 0.1349 | EMA acc 18.56% F1 0.1537 | 21s
+[ 27/200] lr 0.0484 | train loss 3.950 acc 20.89% | val loss 3.709 acc 17.39% F1 0.1413 | EMA acc 19.40% F1 0.1620 | 21s
+[ 28/200] lr 0.0483 | train loss 3.879 acc 21.09% | val loss 3.563 acc 17.73% F1 0.1419 | EMA acc 21.74% F1 0.1880 | 21s
+[ 29/200] lr 0.0482 | train loss 3.870 acc 22.64% | val loss 3.452 acc 21.24% F1 0.1751 | EMA acc 23.58% F1 0.2083 | 21s
+[ 30/200] lr 0.0480 | train loss 3.781 acc 23.83% | val loss 3.431 acc 22.24% F1 0.1915 | EMA acc 24.58% F1 0.2196 | 20s
+[ 31/200] lr 0.0478 | train loss 3.748 acc 25.37% | val loss 3.515 acc 20.90% F1 0.1785 | EMA acc 26.42% F1 0.2360 | 20s
+[ 32/200] lr 0.0477 | train loss 3.678 acc 27.38% | val loss 3.883 acc 18.39% F1 0.1553 | EMA acc 27.42% F1 0.2460 | 20s
+[ 33/200] lr 0.0475 | train loss 3.757 acc 26.41% | val loss 3.509 acc 19.73% F1 0.1826 | EMA acc 28.93% F1 0.2598 | 20s
+[ 34/200] lr 0.0473 | train loss 3.571 acc 29.54% | val loss 3.121 acc 27.09% F1 0.2345 | EMA acc 29.93% F1 0.2717 | 20s
+[ 35/200] lr 0.0471 | train loss 3.548 acc 30.19% | val loss 3.337 acc 22.91% F1 0.1950 | EMA acc 32.11% F1 0.2869 | 20s
+[ 36/200] lr 0.0469 | train loss 3.487 acc 31.86% | val loss 3.305 acc 25.08% F1 0.2206 | EMA acc 33.78% F1 0.3065 | 20s
+[ 37/200] lr 0.0468 | train loss 3.546 acc 33.18% | val loss 3.471 acc 21.91% F1 0.1972 | EMA acc 35.79% F1 0.3293 | 20s
+[ 38/200] lr 0.0466 | train loss 3.489 acc 34.13% | val loss 3.446 acc 23.08% F1 0.2023 | EMA acc 36.96% F1 0.3385 | 20s
+[ 39/200] lr 0.0463 | train loss 3.504 acc 34.30% | val loss 3.069 acc 29.43% F1 0.2700 | EMA acc 38.13% F1 0.3491 | 20s
+[ 40/200] lr 0.0461 | train loss 3.441 acc 35.55% | val loss 3.007 acc 30.60% F1 0.2837 | EMA acc 38.96% F1 0.3562 | 21s
+[ 41/200] lr 0.0459 | train loss 3.396 acc 35.55% | val loss 3.110 acc 25.92% F1 0.2238 | EMA acc 39.80% F1 0.3658 | 21s
+[ 42/200] lr 0.0457 | train loss 3.351 acc 38.19% | val loss 3.126 acc 28.76% F1 0.2506 | EMA acc 40.80% F1 0.3765 | 21s
+[ 43/200] lr 0.0455 | train loss 3.325 acc 40.35% | val loss 2.903 acc 31.27% F1 0.2783 | EMA acc 41.97% F1 0.3896 | 21s
+[ 44/200] lr 0.0452 | train loss 3.339 acc 39.16% | val loss 2.664 acc 38.13% F1 0.3387 | EMA acc 42.81% F1 0.3998 | 21s
+[ 45/200] lr 0.0450 | train loss 3.192 acc 41.33% | val loss 2.804 acc 34.11% F1 0.3095 | EMA acc 43.98% F1 0.4116 | 21s
+[ 46/200] lr 0.0447 | train loss 3.074 acc 44.01% | val loss 2.721 acc 35.95% F1 0.3205 | EMA acc 45.65% F1 0.4296 | 21s
+[ 47/200] lr 0.0445 | train loss 3.107 acc 44.35% | val loss 2.690 acc 36.12% F1 0.3274 | EMA acc 46.49% F1 0.4413 | 21s
+[ 48/200] lr 0.0442 | train loss 2.977 acc 47.12% | val loss 2.673 acc 37.46% F1 0.3350 | EMA acc 47.83% F1 0.4550 | 23s
+[ 49/200] lr 0.0440 | train loss 2.983 acc 47.28% | val loss 2.667 acc 37.79% F1 0.3416 | EMA acc 49.16% F1 0.4703 | 22s
+[ 50/200] lr 0.0437 | train loss 2.924 acc 49.91% | val loss 2.625 acc 37.96% F1 0.3624 | EMA acc 49.67% F1 0.4752 | 23s
+[ 51/200] lr 0.0434 | train loss 3.078 acc 46.28% | val loss 2.721 acc 34.28% F1 0.3285 | EMA acc 50.00% F1 0.4810 | 23s
+[ 52/200] lr 0.0432 | train loss 2.802 acc 52.01% | val loss 2.504 acc 40.64% F1 0.3872 | EMA acc 50.33% F1 0.4861 | 23s
+[ 53/200] lr 0.0429 | train loss 2.902 acc 51.43% | val loss 2.688 acc 37.96% F1 0.3382 | EMA acc 51.00% F1 0.4941 | 23s
+[ 54/200] lr 0.0426 | train loss 2.931 acc 51.34% | val loss 2.622 acc 37.96% F1 0.3522 | EMA acc 51.17% F1 0.4950 | 22s
+[ 55/200] lr 0.0423 | train loss 2.766 acc 53.31% | val loss 2.467 acc 41.47% F1 0.3876 | EMA acc 51.34% F1 0.4974 | 21s
+[ 56/200] lr 0.0420 | train loss 2.753 acc 54.50% | val loss 2.609 acc 39.46% F1 0.3766 | EMA acc 52.51% F1 0.5075 | 21s
+[ 57/200] lr 0.0417 | train loss 2.734 acc 55.49% | val loss 2.399 acc 44.98% F1 0.4316 | EMA acc 53.34% F1 0.5174 | 21s
+[ 58/200] lr 0.0414 | train loss 2.879 acc 53.39% | val loss 2.476 acc 38.80% F1 0.3799 | EMA acc 53.68% F1 0.5197 | 21s
+[ 59/200] lr 0.0411 | train loss 2.785 acc 55.12% | val loss 2.431 acc 43.31% F1 0.4217 | EMA acc 54.18% F1 0.5242 | 21s
+[ 60/200] lr 0.0408 | train loss 2.888 acc 52.34% | val loss 2.298 acc 44.82% F1 0.4296 | EMA acc 54.18% F1 0.5259 | 21s
+[ 61/200] lr 0.0405 | train loss 2.624 acc 57.89% | val loss 2.360 acc 45.48% F1 0.4271 | EMA acc 54.01% F1 0.5230 | 21s
+[ 62/200] lr 0.0402 | train loss 2.733 acc 57.59% | val loss 2.435 acc 40.80% F1 0.3911 | EMA acc 55.02% F1 0.5331 | 21s
+[ 63/200] lr 0.0399 | train loss 2.739 acc 58.85% | val loss 2.379 acc 44.15% F1 0.4182 | EMA acc 55.18% F1 0.5380 | 21s
+[ 64/200] lr 0.0395 | train loss 2.814 acc 55.39% | val loss 2.276 acc 45.82% F1 0.4305 | EMA acc 55.85% F1 0.5440 | 21s
+[ 65/200] lr 0.0392 | train loss 2.554 acc 62.33% | val loss 2.298 acc 44.65% F1 0.4420 | EMA acc 56.19% F1 0.5474 | 20s
+[ 66/200] lr 0.0389 | train loss 2.353 acc 67.04% | val loss 2.699 acc 37.29% F1 0.3456 | EMA acc 56.52% F1 0.5509 | 20s
+[ 67/200] lr 0.0385 | train loss 2.527 acc 63.78% | val loss 1.973 acc 52.51% F1 0.5042 | EMA acc 56.52% F1 0.5522 | 21s
+[ 68/200] lr 0.0382 | train loss 2.716 acc 60.34% | val loss 2.046 acc 52.34% F1 0.5031 | EMA acc 56.52% F1 0.5512 | 20s
+[ 69/200] lr 0.0379 | train loss 2.436 acc 67.52% | val loss 2.248 acc 44.31% F1 0.4227 | EMA acc 56.86% F1 0.5549 | 20s
+[ 70/200] lr 0.0375 | train loss 2.506 acc 65.62% | val loss 2.238 acc 46.49% F1 0.4474 | EMA acc 58.03% F1 0.5653 | 20s
+[ 71/200] lr 0.0372 | train loss 2.633 acc 62.18% | val loss 2.076 acc 51.34% F1 0.4874 | EMA acc 59.03% F1 0.5744 | 20s
+[ 72/200] lr 0.0368 | train loss 2.441 acc 67.26% | val loss 2.128 acc 49.16% F1 0.4749 | EMA acc 58.53% F1 0.5689 | 20s
+[ 73/200] lr 0.0364 | train loss 2.390 acc 67.19% | val loss 2.248 acc 48.83% F1 0.4713 | EMA acc 59.20% F1 0.5767 | 21s
+[ 74/200] lr 0.0361 | train loss 2.489 acc 67.58% | val loss 2.195 acc 48.83% F1 0.4531 | EMA acc 59.20% F1 0.5758 | 21s
+[ 75/200] lr 0.0357 | train loss 2.580 acc 64.25% | val loss 2.076 acc 51.17% F1 0.5001 | EMA acc 59.53% F1 0.5791 | 20s
+[ 76/200] lr 0.0354 | train loss 2.465 acc 66.85% | val loss 2.099 acc 50.33% F1 0.4926 | EMA acc 60.03% F1 0.5848 | 20s
+[ 77/200] lr 0.0350 | train loss 2.407 acc 69.94% | val loss 1.941 acc 53.34% F1 0.5167 | EMA acc 59.87% F1 0.5867 | 20s
+[ 78/200] lr 0.0346 | train loss 2.614 acc 64.55% | val loss 2.159 acc 49.67% F1 0.4796 | EMA acc 60.70% F1 0.5978 | 20s
+[ 79/200] lr 0.0342 | train loss 2.371 acc 70.07% | val loss 2.070 acc 49.00% F1 0.4754 | EMA acc 61.37% F1 0.6041 | 20s
+[ 80/200] lr 0.0339 | train loss 2.331 acc 70.07% | val loss 2.005 acc 55.02% F1 0.5138 | EMA acc 61.87% F1 0.6092 | 20s
+[ 81/200] lr 0.0335 | train loss 2.189 acc 73.47% | val loss 2.081 acc 52.51% F1 0.5111 | EMA acc 62.04% F1 0.6116 | 20s
+[ 82/200] lr 0.0331 | train loss 2.406 acc 70.85% | val loss 2.056 acc 51.00% F1 0.4842 | EMA acc 62.37% F1 0.6125 | 20s
+[ 83/200] lr 0.0327 | train loss 2.236 acc 74.18% | val loss 2.116 acc 51.84% F1 0.4955 | EMA acc 62.04% F1 0.6103 | 20s
+[ 84/200] lr 0.0323 | train loss 2.251 acc 74.35% | val loss 2.071 acc 52.17% F1 0.5124 | EMA acc 62.04% F1 0.6092 | 20s
+[ 85/200] lr 0.0320 | train loss 2.389 acc 68.82% | val loss 2.369 acc 45.99% F1 0.4458 | EMA acc 62.21% F1 0.6126 | 20s
+[ 86/200] lr 0.0316 | train loss 2.231 acc 73.23% | val loss 2.073 acc 51.34% F1 0.4920 | EMA acc 62.88% F1 0.6203 | 20s
+[ 87/200] lr 0.0312 | train loss 2.466 acc 68.19% | val loss 1.956 acc 55.69% F1 0.5360 | EMA acc 62.54% F1 0.6183 | 20s
+[ 88/200] lr 0.0308 | train loss 2.223 acc 74.89% | val loss 2.143 acc 49.50% F1 0.4788 | EMA acc 62.71% F1 0.6199 | 20s
+[ 89/200] lr 0.0304 | train loss 2.362 acc 73.20% | val loss 2.009 acc 54.52% F1 0.5258 | EMA acc 63.21% F1 0.6268 | 20s
+[ 90/200] lr 0.0300 | train loss 2.276 acc 74.37% | val loss 1.959 acc 54.35% F1 0.5272 | EMA acc 63.38% F1 0.6275 | 20s
+[ 91/200] lr 0.0296 | train loss 2.397 acc 73.51% | val loss 1.981 acc 54.18% F1 0.5205 | EMA acc 64.05% F1 0.6342 | 20s
+[ 92/200] lr 0.0292 | train loss 2.129 acc 76.95% | val loss 1.835 acc 57.36% F1 0.5554 | EMA acc 64.21% F1 0.6355 | 20s
+[ 93/200] lr 0.0288 | train loss 2.266 acc 75.52% | val loss 2.030 acc 54.68% F1 0.5343 | EMA acc 64.88% F1 0.6427 | 20s
+[ 94/200] lr 0.0284 | train loss 2.360 acc 73.47% | val loss 2.059 acc 54.85% F1 0.5293 | EMA acc 65.05% F1 0.6443 | 20s
+[ 95/200] lr 0.0280 | train loss 2.033 acc 79.48% | val loss 2.171 acc 50.33% F1 0.4804 | EMA acc 65.55% F1 0.6489 | 20s
+[ 96/200] lr 0.0276 | train loss 2.250 acc 75.58% | val loss 1.916 acc 55.69% F1 0.5386 | EMA acc 65.55% F1 0.6484 | 20s
+[ 97/200] lr 0.0272 | train loss 2.167 acc 75.67% | val loss 2.062 acc 51.84% F1 0.5008 | EMA acc 65.55% F1 0.6481 | 20s
+[ 98/200] lr 0.0268 | train loss 2.270 acc 74.40% | val loss 2.209 acc 50.50% F1 0.4930 | EMA acc 65.89% F1 0.6515 | 20s
+[ 99/200] lr 0.0264 | train loss 2.241 acc 74.89% | val loss 1.954 acc 57.69% F1 0.5597 | EMA acc 65.89% F1 0.6512 | 20s
+[100/200] lr 0.0260 | train loss 2.098 acc 76.54% | val loss 1.987 acc 54.68% F1 0.5317 | EMA acc 65.89% F1 0.6505 | 20s
+[101/200] lr 0.0256 | train loss 2.031 acc 81.32% | val loss 1.977 acc 54.52% F1 0.5355 | EMA acc 66.05% F1 0.6523 | 20s
+[102/200] lr 0.0252 | train loss 1.968 acc 81.64% | val loss 1.867 acc 56.52% F1 0.5435 | EMA acc 66.22% F1 0.6545 | 20s
+[103/200] lr 0.0248 | train loss 1.927 acc 83.46% | val loss 2.127 acc 52.51% F1 0.5113 | EMA acc 66.22% F1 0.6544 | 20s
+[104/200] lr 0.0244 | train loss 2.168 acc 77.40% | val loss 2.034 acc 55.18% F1 0.5400 | EMA acc 66.39% F1 0.6565 | 20s
+[105/200] lr 0.0240 | train loss 2.023 acc 80.58% | val loss 1.970 acc 56.02% F1 0.5498 | EMA acc 66.89% F1 0.6626 | 20s
+[106/200] lr 0.0236 | train loss 2.235 acc 76.69% | val loss 1.934 acc 56.02% F1 0.5490 | EMA acc 66.39% F1 0.6562 | 20s
+[107/200] lr 0.0232 | train loss 1.885 acc 83.95% | val loss 1.919 acc 58.53% F1 0.5735 | EMA acc 66.39% F1 0.6571 | 21s
+[108/200] lr 0.0228 | train loss 1.990 acc 81.19% | val loss 1.935 acc 57.69% F1 0.5649 | EMA acc 66.39% F1 0.6569 | 21s
+[109/200] lr 0.0224 | train loss 1.987 acc 81.62% | val loss 2.079 acc 53.34% F1 0.5121 | EMA acc 66.39% F1 0.6558 | 20s
+[110/200] lr 0.0220 | train loss 2.037 acc 81.29% | val loss 2.097 acc 54.18% F1 0.5242 | EMA acc 66.05% F1 0.6525 | 21s
+[111/200] lr 0.0216 | train loss 2.088 acc 80.06% | val loss 2.086 acc 55.18% F1 0.5374 | EMA acc 66.05% F1 0.6510 | 21s
+[112/200] lr 0.0212 | train loss 2.008 acc 82.31% | val loss 1.805 acc 60.20% F1 0.5871 | EMA acc 65.55% F1 0.6458 | 21s
+[113/200] lr 0.0208 | train loss 2.232 acc 78.05% | val loss 1.972 acc 56.02% F1 0.5444 | EMA acc 65.38% F1 0.6438 | 20s
+[114/200] lr 0.0204 | train loss 2.145 acc 79.24% | val loss 1.869 acc 58.03% F1 0.5631 | EMA acc 65.38% F1 0.6423 | 21s
+[115/200] lr 0.0200 | train loss 2.045 acc 81.57% | val loss 1.976 acc 55.18% F1 0.5327 | EMA acc 65.38% F1 0.6429 | 21s
+[116/200] lr 0.0196 | train loss 2.055 acc 81.53% | val loss 2.021 acc 56.02% F1 0.5449 | EMA acc 65.55% F1 0.6452 | 21s
+[117/200] lr 0.0192 | train loss 1.806 acc 85.40% | val loss 1.780 acc 60.70% F1 0.5981 | EMA acc 65.55% F1 0.6447 | 21s
+[118/200] lr 0.0188 | train loss 2.093 acc 80.17% | val loss 1.902 acc 57.36% F1 0.5582 | EMA acc 65.55% F1 0.6460 | 22s
+[119/200] lr 0.0184 | train loss 2.057 acc 82.25% | val loss 1.816 acc 60.54% F1 0.5921 | EMA acc 65.55% F1 0.6453 | 21s
+[120/200] lr 0.0181 | train loss 1.878 acc 84.58% | val loss 1.796 acc 59.36% F1 0.5828 | EMA acc 66.22% F1 0.6525 | 21s
+[121/200] lr 0.0177 | train loss 2.003 acc 82.22% | val loss 1.846 acc 59.36% F1 0.5780 | EMA acc 66.39% F1 0.6541 | 21s
+[122/200] lr 0.0173 | train loss 1.800 acc 88.08% | val loss 1.937 acc 60.54% F1 0.5976 | EMA acc 66.56% F1 0.6575 | 21s
+[123/200] lr 0.0169 | train loss 1.840 acc 87.02% | val loss 1.770 acc 61.71% F1 0.6008 | EMA acc 66.72% F1 0.6583 | 21s
+[124/200] lr 0.0165 | train loss 1.914 acc 82.29% | val loss 1.916 acc 57.02% F1 0.5519 | EMA acc 66.89% F1 0.6585 | 21s
+[125/200] lr 0.0161 | train loss 1.914 acc 85.03% | val loss 1.839 acc 59.70% F1 0.5858 | EMA acc 67.06% F1 0.6595 | 20s
+[126/200] lr 0.0158 | train loss 1.901 acc 85.90% | val loss 1.766 acc 60.20% F1 0.5877 | EMA acc 67.56% F1 0.6667 | 21s
+[127/200] lr 0.0154 | train loss 1.829 acc 87.39% | val loss 1.925 acc 59.03% F1 0.5759 | EMA acc 67.39% F1 0.6635 | 21s
+[128/200] lr 0.0150 | train loss 1.676 acc 90.18% | val loss 1.788 acc 61.37% F1 0.6002 | EMA acc 67.39% F1 0.6629 | 21s
+[129/200] lr 0.0147 | train loss 1.952 acc 84.93% | val loss 1.865 acc 59.53% F1 0.5939 | EMA acc 67.39% F1 0.6640 | 21s
+[130/200] lr 0.0143 | train loss 1.831 acc 85.60% | val loss 1.828 acc 60.87% F1 0.5980 | EMA acc 67.39% F1 0.6620 | 21s
+[131/200] lr 0.0139 | train loss 1.840 acc 86.61% | val loss 1.860 acc 59.03% F1 0.5737 | EMA acc 66.89% F1 0.6564 | 21s
+[132/200] lr 0.0136 | train loss 1.982 acc 83.78% | val loss 1.769 acc 60.54% F1 0.5916 | EMA acc 67.22% F1 0.6601 | 21s
+[133/200] lr 0.0132 | train loss 1.752 acc 88.15% | val loss 1.806 acc 60.87% F1 0.5915 | EMA acc 67.22% F1 0.6603 | 21s
+[134/200] lr 0.0129 | train loss 1.740 acc 88.36% | val loss 1.763 acc 61.37% F1 0.5995 | EMA acc 66.89% F1 0.6567 | 21s
+[135/200] lr 0.0125 | train loss 1.804 acc 86.55% | val loss 1.849 acc 61.54% F1 0.5999 | EMA acc 66.72% F1 0.6556 | 21s
+[136/200] lr 0.0122 | train loss 1.823 acc 86.64% | val loss 1.822 acc 60.54% F1 0.5893 | EMA acc 66.89% F1 0.6569 | 21s
+[137/200] lr 0.0118 | train loss 1.965 acc 84.73% | val loss 1.788 acc 61.04% F1 0.5968 | EMA acc 66.89% F1 0.6589 | 21s
+[138/200] lr 0.0115 | train loss 1.747 acc 90.10% | val loss 1.868 acc 61.04% F1 0.5960 | EMA acc 67.22% F1 0.6621 | 21s
+[139/200] lr 0.0111 | train loss 1.854 acc 87.43% | val loss 1.812 acc 61.54% F1 0.6002 | EMA acc 67.39% F1 0.6638 | 20s
+[140/200] lr 0.0108 | train loss 1.934 acc 86.76% | val loss 1.842 acc 60.37% F1 0.5951 | EMA acc 67.56% F1 0.6651 | 20s
+[141/200] lr 0.0105 | train loss 1.861 acc 88.76% | val loss 1.751 acc 63.55% F1 0.6234 | EMA acc 67.73% F1 0.6673 | 20s
+[142/200] lr 0.0102 | train loss 1.917 acc 87.76% | val loss 1.757 acc 62.21% F1 0.6113 | EMA acc 67.89% F1 0.6693 | 21s
+[143/200] lr 0.0098 | train loss 1.797 acc 87.48% | val loss 1.821 acc 64.55% F1 0.6372 | EMA acc 68.06% F1 0.6712 | 21s
+[144/200] lr 0.0095 | train loss 1.798 acc 87.00% | val loss 1.850 acc 60.87% F1 0.6001 | EMA acc 67.89% F1 0.6720 | 20s
+[145/200] lr 0.0092 | train loss 1.887 acc 85.86% | val loss 1.735 acc 63.55% F1 0.6242 | EMA acc 67.89% F1 0.6705 | 21s
+[146/200] lr 0.0089 | train loss 1.756 acc 87.43% | val loss 1.778 acc 61.20% F1 0.5936 | EMA acc 68.06% F1 0.6728 | 21s
+[147/200] lr 0.0086 | train loss 1.856 acc 88.39% | val loss 1.819 acc 62.54% F1 0.6076 | EMA acc 67.73% F1 0.6691 | 21s
+[148/200] lr 0.0083 | train loss 1.716 acc 90.27% | val loss 1.863 acc 61.20% F1 0.5953 | EMA acc 67.73% F1 0.6698 | 21s
+[149/200] lr 0.0080 | train loss 1.589 acc 90.55% | val loss 1.816 acc 61.87% F1 0.6028 | EMA acc 67.56% F1 0.6664 | 21s
+[150/200] lr 0.0077 | train loss 1.863 acc 85.34% | val loss 1.803 acc 64.05% F1 0.6329 | EMA acc 67.73% F1 0.6698 | 21s
+[151/200] lr 0.0074 | train loss 1.781 acc 89.88% | val loss 1.759 acc 63.38% F1 0.6170 | EMA acc 67.73% F1 0.6696 | 21s
+[152/200] lr 0.0071 | train loss 1.739 acc 88.08% | val loss 1.796 acc 64.55% F1 0.6326 | EMA acc 67.56% F1 0.6677 | 21s
+[153/200] lr 0.0068 | train loss 1.821 acc 90.09% | val loss 1.782 acc 64.05% F1 0.6262 | EMA acc 67.73% F1 0.6691 | 21s
+[154/200] lr 0.0066 | train loss 1.639 acc 90.12% | val loss 1.824 acc 61.37% F1 0.6055 | EMA acc 67.56% F1 0.6673 | 21s
+[155/200] lr 0.0063 | train loss 1.830 acc 89.27% | val loss 1.798 acc 63.38% F1 0.6230 | EMA acc 67.56% F1 0.6668 | 21s
+[156/200] lr 0.0060 | train loss 1.686 acc 90.62% | val loss 1.735 acc 64.38% F1 0.6319 | EMA acc 67.22% F1 0.6641 | 21s
+[157/200] lr 0.0058 | train loss 1.666 acc 90.87% | val loss 1.749 acc 63.38% F1 0.6270 | EMA acc 67.06% F1 0.6630 | 21s
+[158/200] lr 0.0055 | train loss 1.673 acc 92.41% | val loss 1.734 acc 64.05% F1 0.6251 | EMA acc 66.89% F1 0.6617 | 21s
+[159/200] lr 0.0053 | train loss 1.755 acc 87.89% | val loss 1.795 acc 63.71% F1 0.6252 | EMA acc 66.89% F1 0.6601 | 21s
+[160/200] lr 0.0050 | train loss 1.707 acc 89.25% | val loss 1.692 acc 66.05% F1 0.6517 | EMA acc 67.06% F1 0.6618 | 21s
+[161/200] lr 0.0048 | train loss 1.809 acc 88.15% | val loss 1.734 acc 64.38% F1 0.6364 | EMA acc 66.72% F1 0.6584 | 21s
+[162/200] lr 0.0046 | train loss 1.821 acc 89.79% | val loss 1.746 acc 63.21% F1 0.6190 | EMA acc 66.22% F1 0.6521 | 22s
+[163/200] lr 0.0043 | train loss 1.744 acc 89.55% | val loss 1.788 acc 64.05% F1 0.6362 | EMA acc 66.22% F1 0.6521 | 21s
+[164/200] lr 0.0041 | train loss 1.775 acc 87.54% | val loss 1.786 acc 63.71% F1 0.6205 | EMA acc 66.39% F1 0.6540 | 21s
+[165/200] lr 0.0039 | train loss 1.743 acc 88.30% | val loss 1.748 acc 65.22% F1 0.6419 | EMA acc 66.56% F1 0.6560 | 21s
+[166/200] lr 0.0037 | train loss 1.728 acc 88.91% | val loss 1.777 acc 64.72% F1 0.6388 | EMA acc 66.22% F1 0.6531 | 21s
+[167/200] lr 0.0035 | train loss 1.736 acc 89.45% | val loss 1.791 acc 65.89% F1 0.6464 | EMA acc 66.72% F1 0.6582 | 21s
+[168/200] lr 0.0033 | train loss 1.633 acc 90.57% | val loss 1.723 acc 63.88% F1 0.6256 | EMA acc 66.56% F1 0.6566 | 21s
+[169/200] lr 0.0031 | train loss 1.722 acc 89.84% | val loss 1.736 acc 64.88% F1 0.6353 | EMA acc 66.72% F1 0.6587 | 21s
+[170/200] lr 0.0029 | train loss 1.734 acc 89.99% | val loss 1.783 acc 63.88% F1 0.6265 | EMA acc 66.56% F1 0.6576 | 21s
+[171/200] lr 0.0027 | train loss 1.676 acc 89.56% | val loss 1.753 acc 64.88% F1 0.6376 | EMA acc 66.39% F1 0.6556 | 21s
+[172/200] lr 0.0025 | train loss 1.726 acc 88.34% | val loss 1.792 acc 64.55% F1 0.6306 | EMA acc 66.05% F1 0.6524 | 21s
+[173/200] lr 0.0023 | train loss 1.709 acc 87.95% | val loss 1.784 acc 64.72% F1 0.6316 | EMA acc 66.22% F1 0.6531 | 21s
+[174/200] lr 0.0022 | train loss 1.654 acc 89.73% | val loss 1.794 acc 64.21% F1 0.6286 | EMA acc 66.56% F1 0.6563 | 21s
+[175/200] lr 0.0020 | train loss 1.647 acc 91.72% | val loss 1.765 acc 64.72% F1 0.6363 | EMA acc 66.39% F1 0.6549 | 20s
+[176/200] lr 0.0019 | train loss 1.679 acc 87.98% | val loss 1.740 acc 65.72% F1 0.6470 | EMA acc 66.22% F1 0.6533 | 21s
+[177/200] lr 0.0017 | train loss 1.854 acc 85.94% | val loss 1.740 acc 66.89% F1 0.6608 | EMA acc 66.05% F1 0.6514 | 21s
+[178/200] lr 0.0016 | train loss 1.571 acc 91.93% | val loss 1.766 acc 65.38% F1 0.6423 | EMA acc 66.05% F1 0.6512 | 20s
+[179/200] lr 0.0014 | train loss 1.486 acc 93.75% | val loss 1.734 acc 65.05% F1 0.6409 | EMA acc 66.22% F1 0.6524 | 21s
+[180/200] lr 0.0013 | train loss 1.637 acc 91.11% | val loss 1.754 acc 66.22% F1 0.6503 | EMA acc 66.39% F1 0.6544 | 20s
+[181/200] lr 0.0012 | train loss 1.789 acc 88.47% | val loss 1.807 acc 65.22% F1 0.6396 | EMA acc 66.22% F1 0.6528 | 20s
+[182/200] lr 0.0011 | train loss 1.668 acc 90.23% | val loss 1.732 acc 65.72% F1 0.6464 | EMA acc 66.22% F1 0.6522 | 21s
+[183/200] lr 0.0009 | train loss 1.541 acc 91.78% | val loss 1.725 acc 66.05% F1 0.6487 | EMA acc 66.22% F1 0.6510 | 20s
+[184/200] lr 0.0008 | train loss 1.858 acc 87.82% | val loss 1.785 acc 65.89% F1 0.6472 | EMA acc 66.39% F1 0.6525 | 21s
+[185/200] lr 0.0007 | train loss 1.578 acc 91.39% | val loss 1.739 acc 65.72% F1 0.6452 | EMA acc 66.39% F1 0.6526 | 20s
+[186/200] lr 0.0006 | train loss 1.712 acc 90.87% | val loss 1.774 acc 65.72% F1 0.6431 | EMA acc 66.39% F1 0.6526 | 21s
+[187/200] lr 0.0006 | train loss 1.749 acc 89.29% | val loss 1.764 acc 65.72% F1 0.6407 | EMA acc 66.39% F1 0.6519 | 21s
+[188/200] lr 0.0005 | train loss 1.673 acc 89.56% | val loss 1.733 acc 66.39% F1 0.6497 | EMA acc 66.05% F1 0.6480 | 21s
+[189/200] lr 0.0004 | train loss 1.667 acc 90.03% | val loss 1.765 acc 65.22% F1 0.6387 | EMA acc 66.05% F1 0.6479 | 21s
+[190/200] lr 0.0003 | train loss 1.684 acc 89.75% | val loss 1.750 acc 67.06% F1 0.6554 | EMA acc 65.89% F1 0.6457 | 21s
+[191/200] lr 0.0003 | train loss 1.038 acc 99.18% | val loss 1.713 acc 66.22% F1 0.6463 | EMA acc 65.89% F1 0.6456 | 21s
+[192/200] lr 0.0002 | train loss 1.034 acc 99.29% | val loss 1.710 acc 65.89% F1 0.6447 | EMA acc 65.89% F1 0.6455 | 21s
+[193/200] lr 0.0002 | train loss 1.034 acc 99.42% | val loss 1.704 acc 65.55% F1 0.6426 | EMA acc 65.89% F1 0.6452 | 21s
+[194/200] lr 0.0001 | train loss 1.040 acc 99.27% | val loss 1.706 acc 66.05% F1 0.6460 | EMA acc 65.89% F1 0.6443 | 21s
+[195/200] lr 0.0001 | train loss 1.040 acc 99.37% | val loss 1.704 acc 66.05% F1 0.6460 | EMA acc 65.55% F1 0.6412 | 21s
+[196/200] lr 0.0001 | train loss 1.038 acc 99.37% | val loss 1.695 acc 66.05% F1 0.6475 | EMA acc 65.55% F1 0.6409 | 21s
+[197/200] lr 0.0000 | train loss 1.044 acc 99.20% | val loss 1.704 acc 66.56% F1 0.6530 | EMA acc 65.55% F1 0.6409 | 21s
+[198/200] lr 0.0000 | train loss 1.035 acc 99.39% | val loss 1.691 acc 66.56% F1 0.6523 | EMA acc 65.89% F1 0.6457 | 21s
+[199/200] lr 0.0000 | train loss 1.039 acc 99.24% | val loss 1.703 acc 66.05% F1 0.6479 | EMA acc 66.05% F1 0.6468 | 21s
+[200/200] lr 0.0000 | train loss 1.031 acc 99.35% | val loss 1.687 acc 66.89% F1 0.6556 | EMA acc 66.22% F1 0.6484 | 21s
+
+Best: epoch 146 (ema weights), val macro-F1 0.6728
+val      : acc 68.06% | top-5 86.96% | macro-F1 0.6728
+val_tta  : acc 67.06% | top-5 86.96% | macro-F1 0.6639

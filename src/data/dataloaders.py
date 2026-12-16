@@ -145,7 +145,7 @@ def create_dataloaders(
     """
     Create reproducible PyTorch DataLoaders.
 
-    augmentation: training policy, 'basic' or 'strong'
+    augmentation: training policy, 'basic', 'strong' or 'bird_safe'
     (see src/data/transforms.py).
 
     persistent_workers keeps worker processes alive between epochs;

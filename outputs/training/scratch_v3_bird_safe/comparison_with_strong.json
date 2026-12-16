@@ -1,0 +1,13 @@
+{
+  "split": "val",
+  "photos": 598,
+  "strong_correct": 393,
+  "bird_safe_correct": 407,
+  "bird_safe_minus_strong_points": 2.34,
+  "paired_bootstrap_interval_95": [-0.5, 5.35],
+  "photos_only_bird_safe_gets_right": 46,
+  "photos_only_strong_gets_right": 32,
+  "mcnemar_exact_p": 0.141,
+  "rule_fixed_before_training": "a win needs a gap of at least 5 points and an interval that excludes zero",
+  "conclusion": "tie"
+}
