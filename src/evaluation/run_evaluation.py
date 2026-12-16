@@ -25,6 +25,7 @@ from src.models.transfer import ResNet18Encoder
 DEFAULT_CHECKPOINTS = {
     "scratch_cnn_v1": "checkpoints/scratch_cnn/experiment_01/best_model.pt",
     "scratch_cnn_v2": "checkpoints/scratch_cnn/experiment_02/best_model.pt",
+    "scratch_cnn_v3": "checkpoints/scratch_cnn_v3/scratch_v3_final/best_model.pt",
     "resnet18_frozen": "checkpoints/resnet18/resnet18_frozen/best_model.pt",
     "resnet18_finetune": "checkpoints/resnet18/resnet18_finetune/best_model.pt",
     "grid_search": (
@@ -57,7 +58,8 @@ def _model_spec(name, checkpoint, checkpoint_path):
     config = checkpoint.get("config", {})
     model_config = config.get("model", {})
     architecture = checkpoint.get("architecture") or model_config.get("architecture")
-    if architecture not in {"ScratchCNNEncoder", "ScratchCNNEncoderV2", "ResNet18Encoder"}:
+    if architecture not in {"ScratchCNNEncoder", "ScratchCNNEncoderV2",
+                            "ScratchCNNEncoderV3", "ResNet18Encoder"}:
         raise ValueError(
             f"Cannot infer a supported architecture for {name!r} from "
             f"checkpoint {checkpoint_path}."
@@ -73,7 +75,14 @@ def _model_spec(name, checkpoint, checkpoint_path):
 
 
 def build_model_for_checkpoint(name, checkpoint, checkpoint_path, num_classes=200):
-    architecture, _, extra = _model_spec(name, checkpoint, checkpoint_path)
+    architecture, model_type, extra = _model_spec(name, checkpoint, checkpoint_path)
+    if architecture == "ScratchCNNEncoderV3":
+        # V3 checkpoints carry their full config (widths, depths, activation ...)
+        from src.training.train_scratch_v3 import build_model
+
+        model = build_model(checkpoint["config"])
+        model.load_state_dict(checkpoint["model_state_dict"], strict=True)
+        return model, model_type
     encoders = {
         "ScratchCNNEncoder": ScratchCNNEncoder,
         "ScratchCNNEncoderV2": ScratchCNNEncoderV2,
