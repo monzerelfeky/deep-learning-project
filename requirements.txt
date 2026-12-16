@@ -14,3 +14,4 @@ mlflow>=2.10
 grad-cam>=1.5
 jupyter>=1.0
 pytest>=8.0
+pycocoevalcap>=1.2          # BLEU, METEOR (needs Java), ROUGE-L, CIDEr-D for captioning
