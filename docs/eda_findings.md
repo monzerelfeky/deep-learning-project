@@ -22,6 +22,27 @@ The EDA loads the data with the same pipeline code the models use (`src/data/dat
 `src/data/captions.py`), at the Hugging Face revisions pinned in `configs/data.yaml`. Its own per-image statistics are
 still computed on the raw, unaugmented files.
 
+Sections 1-8 look at the data before training. Sections 9-12 were added after the models were trained: they measure
+what the preprocessing does to the birds and where the models still go wrong.
+
+---
+
+## In simple terms
+
+**EDA** means looking at the data before trusting it. **Preprocessing** means turning each photo into what the model
+needs, based on what the EDA found.
+
+| EDA step (`--steps`) | The question it answers | What we learned | What we did about it |
+|---|---|---|---|
+| `inspect` | Is the data what it claims to be? | Same split and labels as the official CUB release | Results can be compared with published ones |
+| `classes` | Does every species have enough photos? | Training is balanced (29-30 each), the test set is not (11-30) | No class weights; report macro-F1 next to accuracy |
+| `images` | What do the photos look like? | Mostly 500 × 375, 9 are gray, colors differ from ImageNet | Convert all to RGB; use our own color statistics for the scratch CNN |
+| `quality` | Are there broken or repeated photos? | None broken, but 3 training photos are copies of test photos | Removed those 3 from training |
+| `captions` | Are the descriptions usable? | Some repeats, junk and broken characters | Clean the captions, keep words seen at least 5 times |
+| `augment` | Which random changes are safe for birds? | The usual random crop often loses the bird, and changing hue changes the species | Gentler crops, no hue change |
+| `resolution` | How big is the bird when the model sees it? | Cropping to the box and then to the center cuts many birds twice | A square crop that keeps the whole bird |
+| `policies` | What do the training photos really look like? | `strong` sometimes inverts colors or turns the bird far over | A gentler policy, `bird_safe`, to test |
+
 ---
 
 ## 1. Load and inspect
@@ -287,6 +308,125 @@ Evidence from the captions (train only):
 | 12 | Vocabulary and length | `min_freq` table; length percentiles | `min_freq = 5`, `max_len = 26`, vocabulary from train only | Milestone 2 |
 | 13 | Color identifies the species | 97.6% of captions name a color; a hue shift changes the species | No hue jitter | Member 2 |
 | 14 | Default crop loses the bird | 33% of crops keep less than half of it | Crop scale lower bound 0.6 | Member 2 |
+
+## 9. How big is the bird when the model sees it?
+
+`python -m src.data.eda --steps resolution`. Measured on the 5,994 training photos with the official boxes, using the
+crop functions of the pipeline itself.
+
+| | 224 px input (Scratch CNN) | 384 px input (enhanced ResNet18) |
+|---|---|---|
+| Bird size: side of a square with the same area, median | 148 px | 253 px |
+| Cells of the last feature map that cover the bird, median | 21 | 63 |
+| Photos that have to be enlarged to fit | 1.2% | 72.3% |
+
+At 384 px the network describes the bird with three times as many cells, which helps it tell similar species apart.
+There is little extra detail beyond that: most photos are smaller than 384 px on their shorter side, so they are only
+enlarged. Going above 384 px would add even less.
+
+| Crop | Bird kept, on average | Photos that lose over a quarter of the bird |
+|---|---|---|
+| Full photo, then center crop | 94% | 3.4% |
+| Box crop, then center crop (the bounding-box ResNet18) | 87% | **21.8%** |
+| Square crop around the box (`crop_square`) | 100% | 0% |
+
+![Bird size and crops](../outputs/eda/figures/07_resolution.png)
+
+**Finding:** the bounding-box model cuts the bird twice. Boxes are often wide, so the center crop that follows removes
+the head or the tail.
+**Decision:** use `crop_square` for new work. The existing bounding-box model keeps its old crop, because it was trained
+with it.
+
+## 10. What the training photos really look like
+
+`python -m src.data.eda --steps policies`. These pictures and numbers come from the real `get_transforms` policies, not
+from a copy of them.
+
+![Training policies](../outputs/eda/figures/08_policies.png)
+
+| Policy | Used by | Black area, average | Images that are over 10% black | Images with a visible color change |
+|---|---|---|---|---|
+| `basic` | ResNet18, early CNNs | 5.6% | 1.4% | 1.0% |
+| `strong` | Scratch CNN V3 | 5.5% | **21.3%** | **8.3%** |
+| `bird_safe` | Experiment | 0% | 0% | 1.7% |
+
+A visible color change means that the share of red, green or blue in the photo's average color moves by more than 5
+points. Brightness alone does not count.
+
+**Finding:** `strong` breaks two of our own rules from Section 6. Its TrivialAugment step can rotate a photo by up to 135°
+(about 6% of images turn by more than 15°), and Solarize inverts bright colors, so a yellow warbler can turn blue.
+**Decision:** `strong` stays the default for Scratch CNN V3, because it gave our best result. `bird_safe` keeps its crops
+and erasing but follows the rules: at most 15° of rotation, mirrored edges instead of black corners, and no inverted
+colors. Section 12 has the comparison.
+
+## 11. Letting the model find the bird
+
+The best ensemble (82.72% on test) needs a box drawn by a person, which a new photo doesn't have. So we let the model
+draw its own:
+
+1. **Look** at the full photo.
+2. **Find the bird:** the last feature map is strongest where the network sees a bird. Take the largest strong region.
+3. **Zoom in** with a square crop around it.
+4. **Look again**, and average the two answers.
+
+It is one model, `resnet18_enhanced_strong_regularization`, and it never saw a human-drawn box.
+Code: `src/data/localization.py` and `src/evaluation/auto_crop.py`. Settings: `configs/auto_crop.yaml`.
+
+| 598 validation photos | Accuracy | Macro-F1 |
+|---|---|---|
+| Full photo only | 78.4% | 0.778 |
+| Automatic crop only | 80.4% | 0.800 |
+| **Both, averaged** | **81.1%** | **0.806** |
+| Control: zoom into the center instead of the bird, averaged the same way | 77.6% | - |
+| For comparison: the ensemble with human boxes | 80.8% | 0.804 |
+
+The gain is +2.7 points (95% interval +1.0 to +4.4): 22 photos fixed and 6 broken. The control shows that it comes from
+finding the bird, not from zooming.
+
+@@TEST@@
+
+**Limits**
+- The settings are the best of about ten that we tried on validation, so the validation score is a little optimistic.
+  They were fixed in `configs/auto_crop.yaml` before the test set was used.
+- The boxes are rough: they overlap the human-drawn ones by 0.56 on average (1 would be identical).
+- It takes three passes through the network instead of one.
+- If the square is larger than the photo's shorter side, the crop is slightly stretched. This happens in about a quarter
+  of the photos.
+
+## 12. Where the model still goes wrong
+
+`python -m src.evaluation.error_analysis`, on validation photos only.
+
+**Small birds gain the most from the automatic crop.** For the quarter of photos in which the bird fills the least space,
+accuracy goes from 74% to 83%. The other three quarters change by 3 points or less, in both directions. With about 150
+photos per group, differences of a few points are noise.
+
+![Accuracy by bird size](../outputs/error_analysis/accuracy_by_bird_size.png)
+
+**Most mistakes are look-alikes.** With the automatic crop, 65 of the 113 errors are between species of the same group,
+such as two sparrows. Flycatchers are the hardest large group: 11 of 21 photos are wrong. Some of these pairs are hard
+even for people, such as the Brewer and Rusty Blackbird.
+
+![Most frequent mix-ups](../outputs/error_analysis/confused_species.png)
+
+**Color matters a lot.** On the same photos in black and white, accuracy falls from 78.4% to 36.8% (39.1% with the
+automatic crop). This supports the "no hue change" rule, and it matters for colorization: an encoder trained on color
+photos works much worse on gray input.
+
+### Every choice and its measured effect
+
+Validation accuracy on the same 598 photos, unless noted. A difference under about 5 points between two separate
+training runs can be luck.
+
+| Finding | Choice | Measured effect | Keep it? |
+|---|---|---|---|
+| The model finds small birds hard | Automatic crop | 78.4% → 81.1% | Yes |
+| Birds cover few cells at 224 px | 384 px input for ResNet18 | The same model scores 71.1% at 224 px and 78.4% at 384 px | Yes. Always feed this model 384 px |
+| The scratch CNN saw too little variety | `strong` augmentation, Mixup and CutMix, longer training, larger network | 16.1% (20.9% after tuning) → 65.7%, all changes together | Yes |
+| `strong` breaks two EDA rules | `bird_safe` | @@BIRDSAFE@@ | @@KEEP@@ |
+| Human-drawn boxes center the bird | Ensemble with a bounding-box model | 78.4% → 80.8% | Only when boxes are available |
+| Looking at the center more closely | Center zoom, averaged with the full photo | 78.4% → 77.6% | No |
+| Several views of the same photo | Flip, and five crops with flips | 78.4% → 77.9% and 77.4% | No |
 
 ## References
 

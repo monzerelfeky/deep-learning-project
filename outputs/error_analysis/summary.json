@@ -1,0 +1,16 @@
+{
+  "photos": 598,
+  "split": "val",
+  "full_photo": {
+    "accuracy_%": 78.4,
+    "errors": 129,
+    "errors_within_the_same_bird_group": 73,
+    "accuracy_without_color_%": 36.8
+  },
+  "auto_crop": {
+    "accuracy_%": 81.1,
+    "errors": 113,
+    "errors_within_the_same_bird_group": 65,
+    "accuracy_without_color_%": 39.1
+  }
+}

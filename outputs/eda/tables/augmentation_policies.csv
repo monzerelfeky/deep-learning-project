@@ -1,0 +1,4 @@
+policy,mean_black_area_%,%_images_over_10%_black,median_color_shift,p95_color_shift,%_images_color_shift_over_5
+basic,5.6,1.4,0.5,3.3,1.0
+strong,5.5,21.3,0.3,7.5,8.3
+bird_safe,0.0,0.0,0.5,3.6,1.7

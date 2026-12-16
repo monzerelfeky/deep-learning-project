@@ -51,21 +51,28 @@ For an arbitrary image without bounding-box annotations:
 
     python predict_ensemble.py --image bird.jpg --full-image-only
 
+Or let the model find the bird and zoom in on it, which is more accurate and needs no box either
+(docs/eda_findings.md, section 11):
+
+    python predict_ensemble.py --image bird.jpg --auto-crop
+
 ## Training
 
 Run commands from the repository root. No custom PYTHONPATH is required.
+Give every run its own --run-name. Without it, all three use the same default name, and the second run stops
+because its files already exist.
 
 Enhanced training:
 
-    python -m src.training.train_resnet18_enhanced --mode finetune
+    python -m src.training.train_resnet18_enhanced --mode finetune --run-name resnet18_enhanced_base
 
 Bounding-box training:
 
-    python -m src.training.train_resnet18_enhanced --config configs/transfer_bbox.yaml --mode finetune
+    python -m src.training.train_resnet18_enhanced --config configs/transfer_bbox.yaml --mode finetune --run-name resnet18_enhanced_bbox
 
 Stronger regularization training:
 
-    python -m src.training.train_resnet18_enhanced --config configs/transfer_strong_regularization.yaml --mode finetune
+    python -m src.training.train_resnet18_enhanced --config configs/transfer_strong_regularization.yaml --mode finetune --run-name resnet18_enhanced_strong_regularization
 
 ## Experiment Results
 
@@ -82,7 +89,7 @@ checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt
 
 ## Outstanding Work
 
-- Systematic Grid Search and Random Search.
+- Grid Search and Random Search for the enhanced ResNet18. Both were already run for Scratch CNN V2, see outputs/comparison/.
 - Milestone 2 colorization and captioning.
 - Final unified CLI and remaining project documentation.
 - Verify remaining Grad-CAM and benchmarking requirements.

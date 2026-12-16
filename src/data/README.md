@@ -11,6 +11,19 @@ train / validation / test images.
 Every preprocessing choice comes from the EDA. The evidence is in [`docs/eda_findings.md`](../../docs/eda_findings.md),
 and the EDA itself (`src/data/eda.py`) loads the data through this same module.
 
+## In simple terms
+
+A photo goes through these steps before a model sees it:
+
+| Step | What it does | Why |
+| --- | --- | --- |
+| **Split** | Puts every photo in training, validation or test, always the same way | So we never test on photos the model has learned from |
+| **Remove copies** | Drops 3 training photos that are also in the test set | They would make the test score look too good |
+| **Convert to RGB** | Gives every photo three color channels | 8 photos have only one, which would crash the model |
+| **Resize and crop** | Makes every photo a square of the same size | Networks work on fixed-size squares, and the crop keeps most of the bird |
+| **Augment** (training only) | Changes each photo a little at random: crop, mirror, tilt, light | There are only about 27 photos per species, so variety stops the model from memorizing them |
+| **Normalize** | Shifts and scales the colors to a common range | Training is faster and more stable |
+
 ## Dataset
 
 Hugging Face datasets, pinned to a commit in [`configs/data.yaml`](../../configs/data.yaml):
@@ -59,16 +72,27 @@ imbalanced, so report macro-F1 alongside accuracy.
 ## Image Preprocessing
 
 Images are mostly 4:3 (median 500 × 375), and 148 have a shorter side below 224 px. All images are converted to
-RGB and become 224 × 224 tensors.
+RGB and become square tensors: 224 × 224 by default, 384 × 384 for the enhanced ResNet18.
+
+**Feed a model the size it was trained on.** The enhanced ResNet18 scores 78.4% on validation at 384 px, but only 71.1%
+at 224 px.
 
 | | Transform |
 | --- | --- |
-| Training | `RandomResizedCrop(224, scale=(0.6, 1.0))` → `RandomHorizontalFlip()` → `RandomRotation(15)` → `ColorJitter(0.2, 0.2, 0.2, hue=0)` → `ToTensor` → `Normalize` |
+| Training (`basic`) | `RandomResizedCrop(224, scale=(0.6, 1.0))` → `RandomHorizontalFlip()` → `RandomRotation(15)` → `ColorJitter(0.2, 0.2, 0.2, hue=0)` → `ToTensor` → `Normalize` |
 | Validation / test | `Resize(224)` (shorter side) → `CenterCrop(224)` → `ToTensor` → `Normalize` |
 
 * `Resize(224)` + `CenterCrop(224)` keeps 94% of the bird on average. `Resize(256)` + `CenterCrop(224)` cuts part
   of the bird in two thirds of the images.
 * Validation and test preprocessing has no randomness.
+
+### Cropping to the bird
+
+| Function | What it does |
+| --- | --- |
+| `bounding_boxes.crop_square(image, box)` | Square crop around a box that keeps the whole bird. Use this for new work |
+| `bounding_boxes.crop_bounding_box(image, box)` | Crop to the box itself. The center crop that follows cuts over a quarter of the bird in 22% of training photos. Kept because the bounding-box ResNet18 was trained with it |
+| `localization.find_bird_box(model, image)` | Finds the box with the model itself, so no human-drawn box is needed. Validation accuracy rises from 78.4% to 81.1% (`src/evaluation/auto_crop.py`) |
 
 ## Normalization
 
@@ -82,7 +106,17 @@ back into images for plots.
 
 ## Data Augmentation
 
-The augmentation applies to training images only.
+The augmentation applies to training images only. `get_transforms(augmentation=...)` offers three policies:
+
+| Policy | Used by | What it does |
+| --- | --- | --- |
+| `basic` (default) | ResNet18, early CNNs | The gentle changes in the next table |
+| `strong` | Scratch CNN V3 | Wider crops (0.4-1.0), one random TrivialAugment change, random erasing. Can rotate far and invert colors |
+| `bird_safe` | Experiment | The crops and erasing of `strong`, but at most 15° of rotation, mirrored edges instead of black corners, and no inverted colors |
+
+`python -m src.data.eda --steps policies` draws all three and measures them.
+
+The `basic` policy:
 
 | Augmentation | Why |
 | --- | --- |
@@ -204,6 +238,8 @@ python check_augmentation.py    # saves augmentation examples to outputs/data/
 | `dataset.py` | Data config, pinned dataset loading, dataset fingerprint, `CUBDataset` |
 | `splitting.py` | Stratified split, manifest validation, leakage exclusions, `load_partitions()` |
 | `transforms.py` | Image preprocessing, augmentation and normalization |
+| `bounding_boxes.py` | Loads the official bird boxes and crops to them |
+| `localization.py` | Finds the bird with the model itself |
 | `augmentation.py` | Augmentation visualization |
 | `captions.py` | Caption splitting, cleaning, validation and vocabulary |
 | `dataloaders.py` | `create_datasets()`, `create_dataloaders()`, `collate_with_captions()` |

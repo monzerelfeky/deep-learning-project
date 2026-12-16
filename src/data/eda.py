@@ -32,8 +32,12 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from PIL import Image, ImageEnhance, ImageOps  # noqa: E402
+from torchvision import transforms as tv  # noqa: E402
 
+from src.data.augmentation import denormalize_image  # noqa: E402
+from src.data.bounding_boxes import crop_bounding_box, crop_square, load_bounding_boxes  # noqa: E402
 from src.data.captions import MIN_TOKENS, build_vocabulary, clean_caption, clean_captions, preprocess_captions  # noqa: E402
+from src.data.transforms import AUGMENTATION_POLICIES, get_transforms  # noqa: E402
 
 STATS_SIZE = 256  # pixel statistics are computed on images resized to 256x256
 # Largest per-pixel max-min channel spread (0-255) below this = no color anywhere = grayscale.
@@ -1046,6 +1050,185 @@ def step_augment(ctx: EDAContext):
 
 
 # --------------------------------------------------------------------------
+# Section 7 - input resolution: how large is the bird, and how much of it survives each crop
+# --------------------------------------------------------------------------
+INPUT_SIZES = (224, 384)  # Scratch CNN / enhanced ResNet18
+ENCODER_STRIDE = 32  # one cell of the last feature map covers 32x32 input pixels
+
+
+class PhotoFrame:
+    """A photo's size without its pixels: lets the pipeline's crop functions return their window."""
+
+    def __init__(self, width: int, height: int):
+        self.width, self.height = width, height
+        self.size = (width, height)
+
+    def crop(self, window):
+        return window
+
+
+def center_square(window):
+    """(x, y, w, h) that Resize + CenterCrop keeps of a (left, top, right, bottom) window."""
+    left, top, right, bottom = window
+    side = min(right - left, bottom - top)
+    return (left + right - side) / 2, (top + bottom - side) / 2, side, side
+
+
+def bird_kept_by_crop(sizes, boxes) -> pd.DataFrame:
+    """Share of the bird box that each evaluation crop keeps, one column per crop."""
+    rows = []
+    for (width, height), box in zip(sizes, boxes):
+        frame = PhotoFrame(int(width), int(height))
+        left, top, right, bottom = crop_square(frame, box)
+        rows.append({
+            "full photo, center crop": visible_fraction(box, center_square((0, 0, width, height))),
+            "box crop, then center crop": visible_fraction(box, center_square(crop_bounding_box(frame, box))),
+            "square crop around the box": visible_fraction(box, (left, top, right - left, bottom - top)),
+        })
+    return pd.DataFrame(rows)
+
+
+def step_resolution(ctx: EDAContext):
+    df = ctx.image_df
+    train = df[(df.split == "train") & (df.error == "")]
+    human_boxes = load_bounding_boxes("configs/cub_bounding_boxes.json")
+    boxes = [human_boxes[name] for name in train.file_name]
+    sizes = list(zip(train.width, train.height))
+    # Side of a square with the same area as the bird box, in original pixels
+    bird_side = np.array([np.sqrt(w * h) for _, _, w, h in boxes])
+    shorter = train.shorter_side.to_numpy()
+
+    by_size, bird_pixels = {}, {}
+    for size in INPUT_SIZES:
+        bird_pixels[size] = bird_side * size / shorter
+        by_size[str(size)] = {
+            "bird_side_px": describe(pd.Series(bird_pixels[size])),
+            "median_feature_map_cells_on_bird": round(
+                float(np.median((bird_pixels[size] / ENCODER_STRIDE) ** 2)), 1),
+            "%_photos_enlarged": round(100 * float((shorter < size).mean()), 1),
+        }
+
+    kept = bird_kept_by_crop(sizes, boxes)
+    crops = {
+        name: {
+            "mean_bird_visible_%": round(100 * float(values.mean()), 1),
+            "%_photos_losing_over_a_quarter_of_the_bird": round(100 * float((values < 0.75).mean()), 1),
+        }
+        for name, values in kept.items()
+    }
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 4))
+    for size in INPUT_SIZES:
+        axes[0].hist(bird_pixels[size], bins=np.arange(0, 500, 12), alpha=0.6, label=f"{size} px input")
+    axes[0].set(title="Bird size at the model's input (train)", ylabel="photos",
+                xlabel="side of the bird box in pixels (square with the same area)")
+    axes[0].legend()
+    losses = [crops[name]["%_photos_losing_over_a_quarter_of_the_bird"] for name in crops]
+    bars = axes[1].barh(list(crops), losses, color=["tab:blue", "tab:red", "tab:green"])
+    axes[1].bar_label(bars, fmt="%.1f%%", padding=3)
+    axes[1].set(title="Photos that lose over a quarter of the bird box", xlabel="% of training photos",
+                xlim=(0, max(losses) * 1.2 + 1))
+    axes[1].invert_yaxis()
+    save_fig(fig, ctx.fig_dir / "07_resolution.png")
+
+    ctx.summary["resolution"] = {
+        "n_train_photos": len(train), "input_size": by_size, "crops": crops,
+    }
+
+
+# --------------------------------------------------------------------------
+# Section 8 - the training policies as the models really see them
+# --------------------------------------------------------------------------
+POLICY_DRAWS = 2000  # random draws per policy for the black-area estimate
+POLICY_PHOTOS = 300  # training photos per policy for the color estimate
+COLOR_SHIFT_LIMIT = 5  # points of red, green or blue; enough to see a different tint
+
+
+def policy_steps(policy: str, skip=()) -> list:
+    """The real training transforms of a policy, without the step types in `skip`."""
+    steps = get_transforms(is_training=True, augmentation=policy).transforms
+    return [step for step in steps if not isinstance(step, skip)]
+
+
+def black_share(policy: str, draws: int = POLICY_DRAWS) -> np.ndarray:
+    """Share of each training image that the policy fills with black, over random draws.
+
+    A flat mid-gray photo stays above zero under every color operation, so each pixel
+    that ends at exactly zero was filled in by a rotation, shift or shear.
+    """
+    steps = policy_steps(policy, skip=(tv.ColorJitter, tv.RandomAdjustSharpness, tv.Normalize, tv.RandomErasing))
+    transform = tv.Compose(steps)
+    gray = Image.new("RGB", (500, 375), (128, 128, 128))
+    return np.array([float((transform(gray) == 0).all(dim=0).float().mean()) for _ in range(draws)])
+
+
+def color_mix(rgb: np.ndarray) -> np.ndarray:
+    """Share of red, green and blue in an RGB array's average color, in %, ignoring black fill.
+
+    A neutral gray is (33, 33, 33). Brightness does not change the mix, a different hue does.
+    """
+    pixels = rgb.reshape(-1, 3).astype(np.float64)
+    total = pixels[pixels.sum(axis=1) > 0].sum(axis=0)
+    return 100 * total / total.sum() if total.sum() > 0 else np.full(3, 100 / 3)
+
+
+def color_shift(policy: str, photos) -> np.ndarray:
+    """How far the policy moves each photo's color mix, in points. Cropping and erasing are left out."""
+    steps = policy_steps(policy, skip=(tv.RandomResizedCrop, tv.RandomHorizontalFlip, tv.Normalize, tv.RandomErasing))
+    transform = tv.Compose(steps)
+    shifts = []
+    for photo in photos:
+        after = (transform(photo).permute(1, 2, 0).numpy() * 255).round()
+        shifts.append(np.abs(color_mix(after) - color_mix(np.asarray(photo))).max())
+    return np.array(shifts)
+
+
+def step_policies(ctx: EDAContext):
+    import torch
+
+    torch.manual_seed(ctx.seed)
+    picks = random.Random(ctx.seed).sample(range(len(ctx.train)), k=min(POLICY_PHOTOS, len(ctx.train)))
+    photos = [ctx.train[i]["image"].convert("RGB").resize((224, 224), Image.BILINEAR) for i in picks]
+
+    rows = []
+    for policy in AUGMENTATION_POLICIES:
+        black, shift = black_share(policy), color_shift(policy, photos)
+        rows.append({
+            "policy": policy,
+            "mean_black_area_%": round(100 * float(black.mean()), 1),
+            "%_images_over_10%_black": round(100 * float((black > 0.1).mean()), 1),
+            "median_color_shift": round(float(np.median(shift)), 1),
+            "p95_color_shift": round(float(np.quantile(shift, 0.95)), 1),
+            f"%_images_color_shift_over_{COLOR_SHIFT_LIMIT}": round(
+                100 * float((shift > COLOR_SHIFT_LIMIT).mean()), 1),
+        })
+    table = pd.DataFrame(rows)
+    table.to_csv(ctx.table_dir / "augmentation_policies.csv", index=False)
+    print(table.to_string(index=False))
+
+    columns, examples = 9, picks[:2]
+    fig, axes = plt.subplots(len(examples) * len(AUGMENTATION_POLICIES), columns, squeeze=False,
+                             figsize=(1.7 * columns, 1.8 * len(examples) * len(AUGMENTATION_POLICIES)))
+    for row, axes_row in enumerate(axes):
+        photo = ctx.train[examples[row // len(AUGMENTATION_POLICIES)]]["image"].convert("RGB")
+        policy = AUGMENTATION_POLICIES[row % len(AUGMENTATION_POLICIES)]
+        transform = get_transforms(is_training=True, augmentation=policy)
+        axes_row[0].imshow(photo)
+        axes_row[0].set_ylabel(policy, fontsize=11)
+        for ax in axes_row[1:]:
+            ax.imshow(denormalize_image(transform(photo), "scratch_cnn").permute(1, 2, 0))
+        for ax in axes_row:
+            ax.set(xticks=[], yticks=[])
+    axes[0][0].set_title("photo", fontsize=10)
+    fig.suptitle("What the model sees: random training versions of the same photo under each policy")
+    save_fig(fig, ctx.fig_dir / "08_policies.png")
+
+    ctx.summary["policies"] = {
+        "black_area_draws": POLICY_DRAWS, "color_photos": len(photos), "by_policy": rows,
+    }
+
+
+# --------------------------------------------------------------------------
 # Entry point
 # --------------------------------------------------------------------------
 STEPS = {
@@ -1055,6 +1238,8 @@ STEPS = {
     "quality": step_quality,
     "captions": step_captions,
     "augment": step_augment,
+    "resolution": step_resolution,
+    "policies": step_policies,
 }
 
 

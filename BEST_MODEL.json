@@ -48,7 +48,7 @@
     },
     "limitations": [
         "The ensemble requires ground-truth bounding boxes.",
-        "Systematic Grid Search and Random Search are pending.",
+        "Systematic Grid Search and Random Search were run for Scratch CNN V2 (outputs/comparison), not for this ResNet18.",
         "The official test set has already been evaluated.",
         "The original MixUp checkpoint is currently unavailable."
     ]

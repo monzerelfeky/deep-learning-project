@@ -202,8 +202,10 @@ def _strong_training_transforms(image_size, mean, std):
       84% of the bird on average (only 4.1% of crops lose more than
       half), while giving far more zoom/position variety than 0.6.
     * TrivialAugmentWide (Mueller & Hutter, 2021): one random photometric
-      or geometric op per image, no tuning needed. It contains no hue op,
-      so species colours are never swapped (EDA decision).
+      or geometric op per image, no tuning needed. It has no hue op, but
+      Solarize, Posterize and Equalize still change the colours of about
+      8% of images, and it can rotate by up to 135 degrees
+      (docs/eda_findings.md, section 10).
     * RandomErasing (Zhong et al., 2020): hides a random patch so the
       network cannot rely on a single body part.
     """
