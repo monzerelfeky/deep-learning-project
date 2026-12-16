@@ -40,13 +40,14 @@ def suggest_parameters(trial, space):
 
 
 def run_optuna(evaluator, space, n_trials, metric, seed=42, startup_trials=4,
-               first_prune_epoch=12, storage_path=None, study_name="optuna", pruner=None):
+               first_prune_epoch=12, last_epoch=None, storage_path=None,
+               study_name="optuna", pruner=None):
     """
     Maximize a metric over a search space and return the finished Optuna study.
 
     evaluator(parameters, epoch_callback) trains one model and returns its metrics.
     It must call epoch_callback(epoch, score) after each epoch and stop if that
-    returns True.
+    returns True. A trial that reaches last_epoch always counts as finished.
     """
     if pruner is None:
         pruner = optuna.pruners.MedianPruner(
@@ -73,7 +74,7 @@ def run_optuna(evaluator, space, n_trials, metric, seed=42, startup_trials=4,
         def epoch_callback(epoch, score):
             nonlocal stopped
             trial.report(score, step=epoch)
-            stopped = trial.should_prune()
+            stopped = epoch != last_epoch and trial.should_prune()
             return stopped
 
         metrics = evaluator(suggest_parameters(trial, space), epoch_callback=epoch_callback)

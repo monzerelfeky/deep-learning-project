@@ -118,7 +118,7 @@ def compare_repeats(repeats, metric="val_macro_f1"):
 
 def would_stop(histories, startup_trials, first_prune_epoch):
     """
-    Trials that Optuna's median rule would have stopped, given complete histories.
+    Trials that Optuna's median rule would have stopped before their last epoch.
 
     histories: one array of scores per trial, in the order the trials ran.
     Returns {trial index: epoch}, with trials counted from 0.
@@ -128,7 +128,7 @@ def would_stop(histories, startup_trials, first_prune_epoch):
         finished = [histories[i] for i in range(index) if i not in stopped]
         if len(finished) < startup_trials:
             continue
-        for epoch in range(first_prune_epoch, len(scores) + 1):
+        for epoch in range(first_prune_epoch, len(scores)):
             if scores[:epoch].max() < np.median([other[epoch - 1] for other in finished]):
                 stopped[index] = epoch
                 break
@@ -265,16 +265,25 @@ def main(argv=None):
     output_dir = Path(config["experiment"]["output_dir"])
     parameters = parameter_names(config, "grid")
     trials = load_tables(output_dir, "trials")
-    repeats = load_tables(output_dir, "repeats")
     if not trials:
         raise SystemExit(f"No results in {output_dir}. Run src.training.tune first.")
+
+    expected = len(config["tuning"]["repeat_seeds"])
+    repeats = {name: table for name, table in load_tables(output_dir, "repeats").items()
+               if name in trials and len(table) == expected}
+    left_out = [name for name in trials if name not in repeats]
+    if left_out:
+        print(f"Warning: left out of the repeat comparison, because they don't have all "
+              f"{expected} repeats: {', '.join(left_out)}")
 
     table = pd.DataFrame(
         {name: summarize_method(trials[name], repeats.get(name), parameters) for name in trials}
     ).T.rename_axis("method")
     table.to_csv(output_dir / "comparison.csv")
 
-    report = {"repeats": compare_repeats(repeats)} if len(repeats) > 1 else {}
+    report = {"left_out_of_repeat_comparison": left_out}
+    if len(repeats) > 1:
+        report["repeats"] = compare_repeats(repeats)
     if "optuna" in config["tuning"]:
         report["early_stopping_check"] = check_early_stopping(
             output_dir, trials, **config["tuning"]["optuna"])

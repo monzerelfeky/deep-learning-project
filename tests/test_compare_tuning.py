@@ -90,14 +90,22 @@ def test_would_stop_matches_optuna_itself():
         return {"val_macro_f1": scores.max()}
 
     run_optuna(evaluator, {"x": [1, 2]}, n_trials=12, metric="val_macro_f1",
-               startup_trials=4, first_prune_epoch=12)
+               startup_trials=4, first_prune_epoch=12, last_epoch=25)
 
     stopped = would_stop(histories, startup_trials=4, first_prune_epoch=12)
     assert 0 < len(stopped) < 8
     assert epochs_run == [stopped.get(index, 25) for index in range(12)]
 
 
-def test_command_writes_every_table_and_figure(tmp_path):
+def test_a_trial_below_the_median_only_at_the_end_is_not_stopped():
+    steady = np.full(25, 0.3)
+    late = np.full(25, 0.3)
+    late[-1] = 0.5
+    assert would_stop([late] * 4 + [steady], startup_trials=4, first_prune_epoch=12) == {}
+
+
+def write_results(tmp_path):
+    """A results folder for all methods, with made-up scores."""
     config = yaml.safe_load(open("configs/tuning_v3.yaml", encoding="utf-8"))
     config["experiment"]["output_dir"] = tmp_path.as_posix()
     path = tmp_path / "tuning.yaml"
@@ -114,12 +122,31 @@ def test_command_writes_every_table_and_figure(tmp_path):
             pd.DataFrame({"epoch": range(1, 26), "val_macro_f1": curve * 0.9,
                           "ema_val_macro_f1": curve}).to_csv(
                 tmp_path / "histories" / f"{run}.csv", index=False)
+    return path
+
+
+def test_a_method_without_all_its_repeats_is_left_out(tmp_path, capsys):
+    path = write_results(tmp_path)
+    make_repeats(0.9, 0.9).to_csv(tmp_path / "random_repeats.csv", index=False)
+    (tmp_path / "optuna_repeats.csv").unlink()
+
+    _, report = compare_tuning.main(["--config", str(path)])
+
+    assert report["left_out_of_repeat_comparison"] == ["random", "optuna"]
+    assert len(report["repeats"]["pairs"]) == 1
+    assert report["repeats"]["highest_repeat_mean"] in ("grid", "current")
+    assert "random, optuna" in capsys.readouterr().out
+
+
+def test_command_writes_every_table_and_figure(tmp_path):
+    path = write_results(tmp_path)
 
     table, report = compare_tuning.main(["--config", str(path)])
 
     assert list(table.index) == ["grid", "random", "optuna", "current"]
     assert report["early_stopping_check"]["grid"]["rank_correlation_epoch_12_vs_final"] == pytest.approx(1)
     assert len(report["repeats"]["pairs"]) == 6
+    assert report["left_out_of_repeat_comparison"] == []
     saved = json.loads((tmp_path / "comparison.json").read_text(encoding="utf-8"))
     assert saved["repeats"]["highest_repeat_mean"] == report["repeats"]["highest_repeat_mean"]
     for name in ("comparison.csv", "search_progress.png", "repeats.png", "settings_effect.png"):

@@ -7,7 +7,7 @@ Runs as a Kaggle script with a T4 GPU and internet access:
 
 The two jobs can run at the same time. Results appear in the Output tab: one folder per
 config, mlflow_<JOB>.db with every run's curves, and status_<JOB>.json, which says
-whether each step worked. A search that fails doesn't stop the other searches.
+whether each step worked. A step that fails or hangs doesn't stop the other searches.
 """
 
 import json
@@ -20,7 +20,7 @@ from pathlib import Path
 
 REPO_URL = "https://github.com/monzerelfeky/deep-learning-project.git"
 REVISION = "feature/optuna-tuning"  # pin a commit hash for the final run
-JOB = "grid"
+JOB = "grid"  # or "random_optuna"
 
 V3 = "configs/tuning_v3.yaml"
 RESNET18 = "configs/tuning_resnet18.yaml"
@@ -29,6 +29,9 @@ JOBS = {
              (RESNET18, "current"), (RESNET18, "grid"), (RESNET18, "random")],
     "random_optuna": [(V3, "random"), (V3, "optuna")],
 }
+
+SMOKE_TIMEOUT = 20 * 60
+STEP_TIMEOUT = 150 * 60  # about twice what the longest search needs
 
 REPO_DIR = Path("/tmp/repo")
 OUTPUT_DIR = Path("/kaggle/working")
@@ -40,15 +43,11 @@ GPU_CHECK = (
 )
 
 
-def run(*command, cwd=None):
-    """Run a command and stop the script if it fails."""
+def run(*command, cwd=None, timeout=None):
+    """Run a command. Raises a SubprocessError if it fails or takes too long."""
     print("$", *command, flush=True)
-    subprocess.run(command, cwd=cwd, check=True, env={**os.environ, "TQDM_DISABLE": "1"})
-
-
-def tune(config, strategy, *extra):
-    run(sys.executable, "-u", "-m", "src.training.tune",
-        "--config", config, "--strategy", strategy, *extra, cwd=REPO_DIR)
+    subprocess.run(command, cwd=cwd, check=True, timeout=timeout,
+                   env={**os.environ, "TQDM_DISABLE": "1"})
 
 
 def prepare():
@@ -58,6 +57,7 @@ def prepare():
     run("git", "log", "-1", "--oneline", cwd=REPO_DIR)
     run(sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt", cwd=REPO_DIR)
     run(sys.executable, "-c", GPU_CHECK)  # the install must not replace CUDA PyTorch
+    run(sys.executable, "-c", "import optuna, mlflow; print(optuna.__version__, mlflow.__version__)")
 
 
 def link_results():
@@ -67,33 +67,56 @@ def link_results():
         (REPO_DIR / "outputs" / name).symlink_to(OUTPUT_DIR / name)
 
 
+class Job:
+    """Runs tuning steps one by one and writes down how each one ended."""
+
+    def __init__(self):
+        self.report = {"job": JOB, "revision": REVISION, "steps": {}}
+
+    def attempt(self, config, strategy, *extra, timeout):
+        """Run one step. Returns False if it failed, so later steps can still run."""
+        step = " ".join([Path(config).stem, strategy, *extra])
+        started = time.time()
+        try:
+            run(sys.executable, "-u", "-m", "src.training.tune", "--config", config,
+                "--strategy", strategy, *extra, cwd=REPO_DIR, timeout=timeout)
+            result = "ok"
+        except subprocess.SubprocessError as error:
+            result = f"failed: {error}"
+            print(step, result, flush=True)
+
+        self.report["steps"][step] = {
+            "result": result, "minutes": round((time.time() - started) / 60, 1),
+        }
+        (OUTPUT_DIR / f"status_{JOB}.json").write_text(json.dumps(self.report, indent=2))
+        if (REPO_DIR / "mlflow.db").exists():
+            shutil.copy(REPO_DIR / "mlflow.db", OUTPUT_DIR / f"mlflow_{JOB}.db")
+        return result == "ok"
+
+
 def main():
-    steps = JOBS[JOB]
+    print(f"Job {JOB} at {REVISION}", flush=True)
     prepare()
-
-    for config, strategy in steps:
-        tune(config, strategy, "--smoke")
-    (REPO_DIR / "mlflow.db").unlink(missing_ok=True)
     link_results()
+    job = Job()
 
-    status = {}
-    for config, strategy in steps:
-        for extra in ([], ["--repeat-best"]):
-            step = " ".join([Path(config).stem, strategy, *extra])
-            started = time.time()
-            try:
-                tune(config, strategy, *extra)
-                result = "ok"
-            except subprocess.CalledProcessError as error:
-                result = f"failed with exit code {error.returncode}"
-            status[step] = {"result": result, "minutes": round((time.time() - started) / 60, 1)}
-            (OUTPUT_DIR / f"status_{JOB}.json").write_text(json.dumps(status, indent=2))
-            if (REPO_DIR / "mlflow.db").exists():
-                shutil.copy(REPO_DIR / "mlflow.db", OUTPUT_DIR / f"mlflow_{JOB}.db")
-            if result != "ok":
-                break  # an unfinished search has no real best settings to repeat
+    # Quick check of every step first, so a broken step is known within minutes
+    working, configs_seen = [], set()
+    for config, strategy in JOBS[JOB]:
+        ok = job.attempt(config, strategy, "--smoke", timeout=SMOKE_TIMEOUT)
+        if ok and config not in configs_seen:
+            ok = job.attempt(config, strategy, "--smoke", "--repeat-best", timeout=SMOKE_TIMEOUT)
+        configs_seen.add(config)
+        if ok:
+            working.append((config, strategy))
+    (REPO_DIR / "mlflow.db").unlink(missing_ok=True)
 
-    print(json.dumps(status, indent=2))
+    for config, strategy in working:
+        # An unfinished search has no real best settings to repeat
+        if job.attempt(config, strategy, timeout=STEP_TIMEOUT):
+            job.attempt(config, strategy, "--repeat-best", timeout=STEP_TIMEOUT)
+
+    print(json.dumps(job.report, indent=2))
 
 
 if __name__ == "__main__":

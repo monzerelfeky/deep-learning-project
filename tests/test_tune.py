@@ -1,5 +1,7 @@
 """Tests for the tuning command, with tiny models and random images (no data, no GPU)."""
 
+import time
+
 import pandas as pd
 import pytest
 import torch
@@ -81,17 +83,51 @@ def test_grid_trains_every_combination_and_never_reads_the_test_set(v3_config):
         assert row["best_epoch"] == history.loc[best.idxmax(), "epoch"]
 
 
-def test_repeats_use_the_best_settings_with_new_seeds(v3_config):
+def test_repeats_train_the_best_settings_with_new_seeds(v3_config, monkeypatch):
+    """A fake trainer with known scores: the trial closest to a learning rate of 0.05 wins."""
     path, results, _ = v3_config
+    calls = []
+
+    def fake_trainer(config, parameters, seed, *_):
+        calls.append((parameters, seed))
+        time.sleep(0.2)
+        score = 1 - abs(parameters["optimizer.lr"] - 0.05)
+        return {"val_macro_f1": score, "val_accuracy": score, "best_epoch": 4,
+                "history": [{"epoch": epoch, "val_macro_f1": score} for epoch in range(1, 5)]}
+
+    monkeypatch.setitem(tune.TRAINERS, "ScratchCNNEncoderV3", fake_trainer)
     trials = run(path, "--strategy", "random")
+    searched = [parameters for parameters, _ in calls]
+    calls.clear()
 
     repeats = run(path, "--strategy", "random", "--repeat-best")
 
-    best = trials.loc[trials["val_macro_f1"].idxmax()]
+    best = min(searched, key=lambda parameters: abs(parameters["optimizer.lr"] - 0.05))
+    assert calls == [(best, 43), (best, 44)]
     assert list(repeats["seed"]) == [43, 44]
-    for name in ("optimizer.lr", "optimizer.weight_decay", "regularization.mix_prob"):
-        assert (repeats[name] == best[name]).all()
+    assert trials["val_macro_f1"].nunique() == 8
+    assert trials["seconds"].between(0.2, 2).all()
     assert len(pd.read_csv(results / "random_trials.csv")) == 8
+
+
+def test_v3_scores_come_from_the_better_of_raw_and_ema_weights(v3_config, monkeypatch, tmp_path):
+    # (macro-F1, accuracy) of the raw weights, then the EMA weights, for each epoch
+    scores = iter([(0.1, 0.11), (0.3, 0.31), (0.5, 0.51), (0.4, 0.41),
+                   (0.2, 0.21), (0.7, 0.71), (0.6, 0.61), (0.1, 0.12)])
+
+    def fake_summary(*_):
+        macro_f1, accuracy = next(scores, (0.0, 0.0))  # zeros for the final evaluation
+        return {"loss": 1.0, "accuracy": accuracy, "top5_accuracy": 1.0, "macro_f1": macro_f1,
+                "macro_precision": 0.0, "macro_recall": 0.0}
+
+    monkeypatch.setattr(train_scratch_v3, "summarize", fake_summary)
+    seen = []
+    config = load_tuning_config(v3_config[0])
+    result = tune.train_v3(config, {"optimizer.lr": 0.05}, 42, "scores", tmp_path, epochs=4,
+                           num_workers=0, epoch_callback=lambda epoch, score: seen.append(score))
+
+    assert seen == [0.3, 0.5, 0.7, 0.6]
+    assert (result["val_macro_f1"], result["val_accuracy"], result["best_epoch"]) == (0.7, 0.71, 3)
 
 
 def test_a_trial_that_was_stopped_early_cannot_win(tmp_path):
@@ -217,6 +253,11 @@ def test_resnet18_trials_run_one_after_another(tmp_path, monkeypatch):
     monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{(tmp_path / 'mlflow.db').as_posix()}")
     monkeypatch.setattr(train_resnet18_enhanced.mlflow, "log_artifact", lambda *a, **k: None)
 
+    # (loss, accuracy, macro-F1) for two epochs of two trials
+    validation = iter([(2.0, 0.31, 0.3), (2.0, 0.21, 0.2), (2.0, 0.41, 0.4), (2.0, 0.51, 0.5)])
+    monkeypatch.setattr(train_resnet18_enhanced, "validate_one_epoch_limited",
+                        lambda **_: next(validation))
+
     config = load_tuning_config(RESNET_CONFIG)
     config["experiment"]["output_dir"] = (tmp_path / "results").as_posix()
     path = tmp_path / "tuning.yaml"
@@ -225,6 +266,9 @@ def test_resnet18_trials_run_one_after_another(tmp_path, monkeypatch):
     table = run(path, "--strategy", "random", "--smoke")
 
     assert list(table["trial"]) == [1, 2]
+    assert list(table["val_macro_f1"]) == [0.3, 0.5]
+    assert list(table["val_accuracy"]) == [0.31, 0.51]
+    assert list(table["best_epoch"]) == [1, 2]
     assert (table["epochs_run"] == 2).all() and not table["stopped_early"].any()
     assert table["lr_scale"].between(0.5, 4.0).all()
     assert all(options["image_size"] == 224 for options, _ in loaders)

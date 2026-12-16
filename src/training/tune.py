@@ -226,6 +226,7 @@ def search(config, config_path, strategy, runner, output_dir, smoke=False):
         n_trials=SMOKE_TRIALS if smoke else tuning["strategies"]["optuna"]["n_iter"],
         metric=tuning["metric"],
         seed=config["experiment"]["seed"],
+        last_epoch=runner.epochs,
         storage_path=output_dir / "optuna.db",
         study_name=config["experiment"]["name"],
         pruner=StopSecondTrial() if smoke else None,

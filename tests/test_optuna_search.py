@@ -64,6 +64,24 @@ def test_bad_trials_stop_early_but_not_before_the_first_prune_epoch():
     assert study.best_value == 0.5
 
 
+def test_a_trial_that_reaches_the_last_epoch_counts_as_finished():
+    """Trial 5 falls below the median only at epoch 25, where stopping saves nothing."""
+    count = 0
+
+    def evaluator(parameters, epoch_callback):
+        nonlocal count
+        count += 1
+        for epoch in range(1, 26):
+            value = 0.5 if epoch == 25 and count < 5 else 0.3
+            if epoch_callback(epoch, value):
+                break
+        return {"val_macro_f1": value}
+
+    study = search(evaluator, n_trials=5, startup_trials=4, first_prune_epoch=12, last_epoch=25)
+
+    assert study.trials[4].state == TrialState.COMPLETE
+
+
 def test_invalid_ranges_are_rejected():
     space = {"learning_rate": {"low": 0.1, "high": 0.01, "scale": "log"}}
     with pytest.raises(ValueError):
