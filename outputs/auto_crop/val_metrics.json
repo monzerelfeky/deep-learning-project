@@ -1,0 +1,43 @@
+{
+  "split": "val",
+  "photos": 598,
+  "settings": {
+    "checkpoint": "checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt",
+    "image_size": 384,
+    "threshold": 0.2,
+    "margin": 0.15,
+    "full_photo_weight": 0.5
+  },
+  "uses_human_boxes": false,
+  "full_photo": {
+    "accuracy": 0.7842809364548495,
+    "top5_accuracy": 0.9581939799331104,
+    "macro_f1": 0.7777261904761904,
+    "macro_precision": 0.8205119047619047,
+    "macro_recall": 0.785
+  },
+  "bird_crop": {
+    "accuracy": 0.8043478260869565,
+    "top5_accuracy": 0.959866220735786,
+    "macro_f1": 0.800063492063492,
+    "macro_precision": 0.8366309523809524,
+    "macro_recall": 0.805
+  },
+  "auto_crop": {
+    "accuracy": 0.8110367892976589,
+    "top5_accuracy": 0.959866220735786,
+    "macro_f1": 0.8061428571428573,
+    "macro_precision": 0.8438333333333332,
+    "macro_recall": 0.8116666666666668
+  },
+  "auto_crop_vs_full_photo": {
+    "points": 2.68,
+    "interval_95": [
+      1.0,
+      4.35
+    ],
+    "photos_fixed": 22,
+    "photos_broken": 6
+  },
+  "mean_overlap_with_human_box": 0.562
+}

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 from src.models.classifier import BirdClassifier
 from src.models.transfer import ResNet18Encoder
 from src.data.bounding_boxes import crop_bounding_box
+from src.evaluation.auto_crop import load_resnet18, load_settings, predict_photos
 from src.evaluation.tta import TTATransform
 
 
@@ -130,6 +131,23 @@ def predict(image_path, bbox=None, full_image_only=False):
     return final_probs.squeeze(0).cpu()
 
 
+def predict_auto_crop(image_path):
+    """
+    Class probabilities from one model that finds and zooms in on the bird.
+
+    Needs no bounding box, so it works on any photo.
+    """
+
+    settings = load_settings()
+
+    model = load_resnet18(settings["checkpoint"], DEVICE)
+
+    with Image.open(image_path) as image:
+        results = predict_photos(model, [image], settings)
+
+    return torch.from_numpy(results["auto_crop"][0])
+
+
 def main():
 
     parser = argparse.ArgumentParser()
@@ -150,13 +168,25 @@ def main():
         action="store_true"
     )
 
+    parser.add_argument(
+        "--auto-crop",
+        action="store_true",
+        help="find the bird automatically instead of using a bounding box"
+    )
+
     args = parser.parse_args()
 
-    probabilities = predict(
-        args.image,
-        bbox=args.bbox,
-        full_image_only=args.full_image_only
-    )
+    if args.auto_crop and (args.bbox or args.full_image_only):
+        parser.error("--auto-crop can't be combined with --bbox or --full-image-only")
+
+    if args.auto_crop:
+        probabilities = predict_auto_crop(args.image)
+    else:
+        probabilities = predict(
+            args.image,
+            bbox=args.bbox,
+            full_image_only=args.full_image_only
+        )
 
     scores, classes = probabilities.topk(5)
 

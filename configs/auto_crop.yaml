@@ -1,0 +1,11 @@
+# Automatic bird crop for ResNet18 (src/evaluation/auto_crop.py). No human-drawn boxes.
+#
+# FROZEN on 16 Dec 2026, before the test set was scored with it. It is the best of
+# about ten settings tried on the 598 validation photos, so its validation score
+# (81.1%) is a little optimistic. Don't tune it any further.
+
+checkpoint: checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt
+image_size: 384
+threshold: 0.2           # share of the feature map's range that counts as bird
+margin: 0.15             # extra room around the bird box, on each side
+full_photo_weight: 0.5   # the zoomed-in view gets the rest
