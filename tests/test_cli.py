@@ -21,6 +21,8 @@ def test_every_route_points_to_an_existing_module():
     (["train", "--task", "colorization"], "src.training.train_colorization"),
     (["train", "--task", "caption"], "src.training.train_captioning"),
     (["evaluate", "--task", "captioning"], "src.evaluation.evaluate_captioning"),
+    (["evaluate", "--task", "cls"], "src.evaluation.evaluate_enhanced_resnet18"),
+    (["evaluate", "--task", "cls", "--model", "all"], "src.evaluation.run_evaluation"),
     (["predict", "--task", "classify", "--image", "b.jpg"], "src.inference.classifier"),
     (["predict", "--task", "caption", "--image", "b.jpg"], "src.inference.captioner"),
     (["gradcam", "--split", "val"], "src.visualization.gradcam_report"),

@@ -12,6 +12,7 @@ Examples:
     python -m src.cli train    --task classification --model scratch          # Scratch CNN V3
     python -m src.cli train    --task colorization --run-name my_run
     python -m src.cli train    --task captioning --run-name transformer_resnet18
+    python -m src.cli evaluate --task classification --out outputs/final_evaluation/run1
     python -m src.cli evaluate --task captioning --split test
     python -m src.cli predict  --task classification --image bird.jpg
     python -m src.cli predict  --task colorization   --image gray.png --out colorized.png
@@ -79,8 +80,11 @@ ROUTES: Dict[Tuple[str, Optional[str], Optional[str]], Route] = {
         "src.training.train_colorization_bins", "U-Net on the trained ResNet18, 313 Lab color bins"),
     ("train", "captioning", None): Route(
         "src.training.train_captioning", "Frozen encoder + Transformer/LSTM decoder, cross-entropy then SCST"),
-    ("evaluate", "classification", None): Route(
-        "src.evaluation.run_evaluation", "Metrics, confusion matrices and benchmark table of the classifiers"),
+    ("evaluate", "classification", "resnet18"): Route(
+        "src.evaluation.evaluate_enhanced_resnet18", "Test metrics, predictions and diagnostics of the final classifier",
+        defaults={"--checkpoint": FINAL["classifier"]}),
+    ("evaluate", "classification", "all"): Route(
+        "src.evaluation.run_evaluation", "Benchmark table of every classifier checkpoint on the same split"),
     ("evaluate", "colorization", None): Route(
         "src.evaluation.final_colorization", "PSNR, MAE, SSIM, Delta E of the final colorizer on the test set",
         prefix=("test",)),
@@ -104,8 +108,12 @@ ROUTES: Dict[Tuple[str, Optional[str], Optional[str]], Route] = {
 }
 
 TASK_COMMANDS = ("train", "evaluate", "predict")
-DEFAULT_MODEL = {"classification": "resnet18", "colorization": "regression"}
-MODELS = {"classification": ("resnet18", "scratch"), "colorization": ("regression", "bins")}
+# (command, task) -> allowed --model values; the first one is the default
+MODELS = {
+    ("train", "classification"): ("resnet18", "scratch"),
+    ("train", "colorization"): ("regression", "bins"),
+    ("evaluate", "classification"): ("resnet18", "all"),
+}
 
 
 def resolve(command: str, task: Optional[str], model: Optional[str], passthrough: Sequence[str]):
@@ -114,12 +122,11 @@ def resolve(command: str, task: Optional[str], model: Optional[str], passthrough
         if task is None:
             raise SystemExit(f"error: '{command}' needs --task (classification, colorization or captioning)")
         task = TASK_ALIASES[task]
-        if command == "train":
-            model = model or DEFAULT_MODEL.get(task)
-            if task in MODELS and model not in MODELS[task]:
-                raise SystemExit(f"error: --model for {task} must be one of {', '.join(MODELS[task])}")
-            if task == "captioning":
-                model = None
+        choices = MODELS.get((command, task))
+        if choices:
+            model = model or choices[0]
+            if model not in choices:
+                raise SystemExit(f"error: --model for {command} {task} must be one of {', '.join(choices)}")
         else:
             model = None
         key = (command, task, model)
@@ -171,10 +178,11 @@ def build_parser():
         sub = commands.add_parser(command, help=f"{command} a model", add_help=False, allow_abbrev=False)
         sub.add_argument("--task", choices=sorted(TASK_ALIASES), metavar="TASK",
                          help="classification | colorization | captioning")
-        if command == "train":
+        if command in ("train", "evaluate"):
             sub.add_argument("--model", default=None,
-                             help="classification: resnet18 (default) | scratch; "
-                                  "colorization: regression (default) | bins")
+                             help="train classification: resnet18 (default) | scratch; "
+                                  "train colorization: regression (default) | bins; "
+                                  "evaluate classification: resnet18 (default) | all")
         sub.add_argument("--dry-run", action="store_true", help="print the module call and stop")
 
     for command in ("gradcam", "tune", "compare-tuning", "eda"):
