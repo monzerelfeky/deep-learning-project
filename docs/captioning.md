@@ -103,7 +103,7 @@ The best model wrote only **87 different captions for 5,794 test images**, and *
 | 631 | this bird has wings that are black and has a white belly |
 | 281 | this bird has wings that are grey and has a white belly |
 
-The frame "this bird has wings that are X and has a Y belly" is 8.4% of the training captions, yet the model uses it 100% of the time. The reasons:
+All 87 follow the frame "this bird has wings that are X and has Y", and three in four end in "... belly". Only 7.3% of the training captions use that frame (3,875 of 53,352), yet the model uses it 100% of the time. The reasons:
 
 - **References are noisy and varied.** Each image has 10 captions written by different people about different parts. Against all 10, a safe sentence that gets wing and belly colour right scores higher than a specific sentence that risks a wrong detail.
 - **Both cross-entropy and CIDEr-D reward that safety.** Cross-entropy learns the most common phrasing. SCST then pushes probability further onto whatever already scores well. On val, unique captions fell from 24% to 8% while CIDEr-D rose from 0.691 to 0.770.

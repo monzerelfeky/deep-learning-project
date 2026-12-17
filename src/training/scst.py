@@ -2,8 +2,8 @@
 Self-critical sequence training (SCST) for the caption decoder.
 
 Cross-entropy training makes the decoder imitate the most frequent sentence
-frames: "this bird has wings that are X and has a Y belly" is 8.4% of the
-training captions but became more than half of the generated test captions.
+frames: "this bird has wings that are X and has Y" is 7.3% of the training
+captions but became the frame of most generated test captions.
 SCST (Rennie et al., 2017) fine-tunes the decoder on the evaluation metric
 itself. For each image the decoder samples K captions; a caption is
 reinforced in proportion to how much its CIDEr-D beats the mean CIDEr-D of
