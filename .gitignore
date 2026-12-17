@@ -86,3 +86,11 @@ mlruns_backup/
 !outputs/captioning/
 outputs/captioning/features/
 outputs/captioning/**/test_predictions.json
+
+# Grad-CAM figures for the report (python -m src.cli gradcam)
+!outputs/gradcam/
+
+# Benchmarks: metrics and captions committed; the exported image cache is not
+!outputs/benchmark/
+outputs/benchmark/cache/
+!outputs/tracking/

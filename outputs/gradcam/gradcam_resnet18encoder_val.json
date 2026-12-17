@@ -1,0 +1,74 @@
+{
+  "checkpoint": "checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt",
+  "split": "val",
+  "images": 598,
+  "accuracy": 0.7842809364548495,
+  "cases": [
+    {
+      "index": 415,
+      "file": "Scarlet_Tanager_0083_138500.jpg",
+      "true": 138,
+      "pred": 138,
+      "confidence": 0.6363205909729004,
+      "true_prob": 0.6363205909729004,
+      "true_name": "Scarlet Tanager",
+      "pred_name": "Scarlet Tanager",
+      "correct": true
+    },
+    {
+      "index": 69,
+      "file": "Red_Faced_Cormorant_0002_796275.jpg",
+      "true": 23,
+      "pred": 23,
+      "confidence": 0.943144679069519,
+      "true_prob": 0.943144679069519,
+      "true_name": "Red faced Cormorant",
+      "pred_name": "Red faced Cormorant",
+      "correct": true
+    },
+    {
+      "index": 13,
+      "file": "Crested_Auklet_0067_785249.jpg",
+      "true": 4,
+      "pred": 4,
+      "confidence": 0.8480570316314697,
+      "true_prob": 0.8480570316314697,
+      "true_name": "Crested Auklet",
+      "pred_name": "Crested Auklet",
+      "correct": true
+    },
+    {
+      "index": 195,
+      "file": "Western_Gull_0115_54950.jpg",
+      "true": 65,
+      "pred": 60,
+      "confidence": 0.9737715721130371,
+      "true_prob": 0.0007460663327947259,
+      "true_name": "Western Gull",
+      "pred_name": "Heermann Gull",
+      "correct": false
+    },
+    {
+      "index": 519,
+      "file": "Palm_Warbler_0092_170604.jpg",
+      "true": 173,
+      "pred": 170,
+      "confidence": 0.9180699586868286,
+      "true_prob": 0.0001486143737565726,
+      "true_name": "Palm Warbler",
+      "pred_name": "Myrtle Warbler",
+      "correct": false
+    },
+    {
+      "index": 346,
+      "file": "Chipping_Sparrow_0032_108882.jpg",
+      "true": 115,
+      "pred": 129,
+      "confidence": 0.894730269908905,
+      "true_prob": 0.005128760356456041,
+      "true_name": "Chipping Sparrow",
+      "pred_name": "Tree Sparrow",
+      "correct": false
+    }
+  ]
+}

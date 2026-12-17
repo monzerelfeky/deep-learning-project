@@ -1,0 +1,126 @@
+{
+  "prompt_this_bird_has": {
+    "bleu1": 0.45987409324472317,
+    "bleu2": 0.3738132201763616,
+    "bleu3": 0.2961769902723056,
+    "bleu4": 0.19500864379087526,
+    "rouge_l": 0.4724086806273265,
+    "cider": 0.15703387662475007,
+    "meteor": 0.1983720277747996,
+    "distinct_1": 0.0084153853615948,
+    "distinct_2": 0.024887133182844245,
+    "vocab_used": 347,
+    "unique_pct": 11.235761132205731,
+    "mean_length": 7.116672419744563,
+    "novel_pct": 99.91370383154988,
+    "model": "Salesforce/blip-image-captioning-base",
+    "prompt": "this bird has",
+    "num_beams": 3,
+    "images": 5794,
+    "caption_seconds": 624.3,
+    "examples": [
+      {
+        "file_name": "Black_Footed_Albatross_0001_796111.jpg",
+        "generated": "this bird has a long tail",
+        "reference": "the medium sized bird has a dark grey color a black downward curved beak and long wings"
+      },
+      {
+        "file_name": "Brown_Creeper_0057_24529.jpg",
+        "generated": "this bird has a very long beak",
+        "reference": "this bird has a white belly and breast with brown crown and superciliary"
+      },
+      {
+        "file_name": "Pied_Billed_Grebe_0106_35418.jpg",
+        "generated": "this bird has a long neck",
+        "reference": "the bird has a small bill that is orange and red"
+      },
+      {
+        "file_name": "Tropical_Kingbird_0067_69792.jpg",
+        "generated": "this bird has brown and yellow feathers",
+        "reference": "this bird has a white crown and breast a black eyering brown wings and a yellow belly"
+      },
+      {
+        "file_name": "Western_Wood_Pewee_0032_98121.jpg",
+        "generated": "this bird has a long bill",
+        "reference": "this bird is thin and slender standing on small talons with long dark gray wings and a light gray chest"
+      },
+      {
+        "file_name": "Savannah_Sparrow_0058_118323.jpg",
+        "generated": "this bird has black and white stripes",
+        "reference": "a small round tan and brown bird with a squat brown beak and orange brown tarsus and feet"
+      },
+      {
+        "file_name": "Black_Capped_Vireo_0050_155836.jpg",
+        "generated": "this bird has black and white feathers",
+        "reference": "the white black and yellow bird sits high in the tree during the fall"
+      },
+      {
+        "file_name": "Prairie_Warbler_0029_172618.jpg",
+        "generated": "this bird has yellow feathers",
+        "reference": "a small bird with bright yellow throat and belly some dark grey feathers on its sides grey wings and tail black malar stripe and a green crown"
+      }
+    ]
+  },
+  "unconditional": {
+    "bleu1": 0.44352164945503325,
+    "bleu2": 0.260726767263118,
+    "bleu3": 0.15227261532305453,
+    "bleu4": 0.07596399495325841,
+    "rouge_l": 0.32412207395671405,
+    "cider": 0.03349987481558443,
+    "meteor": 0.13157187153466088,
+    "distinct_1": 0.00690627786880146,
+    "distinct_2": 0.021568488791457466,
+    "vocab_used": 333,
+    "unique_pct": 25.99240593717639,
+    "mean_length": 8.32188470831895,
+    "novel_pct": 100.0,
+    "model": "Salesforce/blip-image-captioning-base",
+    "prompt": "",
+    "num_beams": 3,
+    "images": 5794,
+    "caption_seconds": 504.2,
+    "examples": [
+      {
+        "file_name": "Black_Footed_Albatross_0001_796111.jpg",
+        "generated": "a bird is flying over the ocean",
+        "reference": "the medium sized bird has a dark grey color a black downward curved beak and long wings"
+      },
+      {
+        "file_name": "Brown_Creeper_0057_24529.jpg",
+        "generated": "a small bird perched on a tree trunk",
+        "reference": "this bird has a white belly and breast with brown crown and superciliary"
+      },
+      {
+        "file_name": "Pied_Billed_Grebe_0106_35418.jpg",
+        "generated": "a bird is swimming in a body of water",
+        "reference": "the bird has a small bill that is orange and red"
+      },
+      {
+        "file_name": "Tropical_Kingbird_0067_69792.jpg",
+        "generated": "a bird sitting on top of a power line",
+        "reference": "this bird has a white crown and breast a black eyering brown wings and a yellow belly"
+      },
+      {
+        "file_name": "Western_Wood_Pewee_0032_98121.jpg",
+        "generated": "a bird sitting on a branch",
+        "reference": "this bird is thin and slender standing on small talons with long dark gray wings and a light gray chest"
+      },
+      {
+        "file_name": "Savannah_Sparrow_0058_118323.jpg",
+        "generated": "a small bird perched on a branch of a tree",
+        "reference": "a small round tan and brown bird with a squat brown beak and orange brown tarsus and feet"
+      },
+      {
+        "file_name": "Black_Capped_Vireo_0050_155836.jpg",
+        "generated": "a small bird perched on a bare tree branch",
+        "reference": "the white black and yellow bird sits high in the tree during the fall"
+      },
+      {
+        "file_name": "Prairie_Warbler_0029_172618.jpg",
+        "generated": "a small yellow bird sitting on a branch",
+        "reference": "a small bird with bright yellow throat and belly some dark grey feathers on its sides grey wings and tail black malar stripe and a green crown"
+      }
+    ]
+  }
+}

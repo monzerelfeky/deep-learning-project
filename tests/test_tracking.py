@@ -83,7 +83,7 @@ def test_run_finishes_successfully(tracker):
 def test_log_artifact(tracker, tmp_path):
     """Test that artifacts are physically saved."""
     artifact = tmp_path / "test.txt"
-    artifact.write_text("Member 5 tracking test")
+    artifact.write_text("tracking test artifact")
 
     tracker.start_run("artifact-test")
 
@@ -101,7 +101,7 @@ def test_log_artifact(tracker, tmp_path):
     )
 
     assert saved_artifact.exists()
-    assert saved_artifact.read_text() == "Member 5 tracking test"
+    assert saved_artifact.read_text() == "tracking test artifact"
 
 
 def test_log_missing_artifact_raises_error(tracker, tmp_path):

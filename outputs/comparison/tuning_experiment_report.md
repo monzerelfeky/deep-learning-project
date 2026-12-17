@@ -1,5 +1,5 @@
 
-# Member 5 — Hyperparameter Tuning and Experiment Tracking
+# Hyperparameter Tuning and Experiment Tracking
 
 ## 1. Objective
 

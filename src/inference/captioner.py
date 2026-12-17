@@ -107,9 +107,10 @@ def main(argv=None):
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--image", required=True, nargs="+")
     parser.add_argument("--beam-size", type=int, default=None, help="override the saved strategy")
+    parser.add_argument("--device", default=None, help="cuda or cpu (default: cuda when available)")
     args = parser.parse_args(argv)
 
-    captioner = Captioner.from_checkpoint(args.checkpoint)
+    captioner = Captioner.from_checkpoint(args.checkpoint, args.device)
     for path, caption in zip(args.image, captioner.caption_batch(args.image, beam_size=args.beam_size)):
         print(f"{path}: {caption}")
 

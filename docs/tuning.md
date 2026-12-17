@@ -205,4 +205,4 @@ python -m src.training.tune --config configs/tuning_v3.yaml --strategy optuna --
 ```
 
 A search stops with an error if its results already exist, so saved results are never overwritten. Move them first to run it
-again. `scripts/kaggle_tune.py` runs everything on Kaggle.
+again.

@@ -901,7 +901,7 @@ def step_captions(ctx: EDAContext):
 # Section 6 - augmentation proposal (visual check of candidate transforms)
 # These PIL versions mimic torchvision's RandomHorizontalFlip, RandomRotation,
 # ColorJitter and RandomResizedCrop so the effect can be judged before
-# Member 2 writes the real transforms.
+# the real transforms are written in src/data/transforms.py.
 # --------------------------------------------------------------------------
 CROP_SCALE_LOWER_BOUNDS = (0.08, 0.25, 0.4, 0.6, 0.8)  # 0.08 is torchvision's default
 
