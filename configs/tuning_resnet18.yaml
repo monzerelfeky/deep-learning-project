@@ -1,0 +1,35 @@
+# Grid Search and Random Search for the enhanced ResNet18. Explained in docs/tuning.md.
+# Run:  python -m src.training.tune --config configs/tuning_resnet18.yaml --strategy grid
+# Methods: grid, random, current (the settings used now, as a reference)
+
+experiment:
+  name: cub200-tuning-resnet18
+  seed: 42
+  output_dir: outputs/tuning_resnet18
+
+model:
+  architecture: ResNet18Encoder
+
+data:
+  image_size: 224                           # the full run uses 384
+  num_workers: 4
+
+training:
+  base_config: configs/transfer_strong_regularization.yaml
+  epochs: 20                                # the full run's best epoch was 19, before all layers train
+
+tuning:
+  metric: val_macro_f1
+  mode: maximize
+  repeat_seeds: [43, 44, 45]                # the best settings run again, to measure luck
+  strategies:                               # lr_scale multiplies the learning rate of every layer group
+    current:
+      lr_scale: [1.0]
+      weight_decay: [0.001]
+    grid:                                   # 3 x 2 = 6 trials
+      lr_scale: [0.7, 1.5, 3.0]
+      weight_decay: [0.0003, 0.003]
+    random:
+      n_iter: 6
+      lr_scale: {low: 0.5, high: 4.0, scale: log}
+      weight_decay: {low: 0.0001, high: 0.01, scale: log}

@@ -1,0 +1,16 @@
+{
+  "split": "val",
+  "photos": 598,
+  "current_correct": 393,
+  "tuned_correct": 394,
+  "tuned_minus_current_points": 0.17,
+  "paired_bootstrap_interval_95": [
+    -2.68,
+    3.01
+  ],
+  "photos_only_tuned_gets_right": 39,
+  "photos_only_current_gets_right": 38,
+  "mcnemar_exact_p": 1.0,
+  "rule_fixed_before_training": "the tuned settings replace the current ones only with a gap of at least 5 points and an interval that excludes zero",
+  "conclusion": "keep the current settings"
+}

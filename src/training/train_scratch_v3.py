@@ -284,7 +284,14 @@ def train_one_epoch(model, loader, optimizer, scaler, criterion, mixer, ema,
     return total_loss / max(1, seen), correct / max(1, seen), step
 
 
-def main(argv=None):
+def main(argv=None, epoch_callback=None):
+    """
+    Train one model and return its results.
+
+    epoch_callback(epoch, val_macro_f1) is called after every epoch with the
+    score used for model selection (the better of the raw and EMA weights).
+    If it returns True, training stops there without a final evaluation.
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--config", default="configs/scratch_v3.yaml")
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE",
@@ -368,6 +375,7 @@ def main(argv=None):
 
     start_epoch, step = 1, 0
     best = {"macro_f1": -1.0, "epoch": 0, "source": None}
+    stopped_early = False
 
     if last_path.exists() and train_cfg.get("resume", True):
         state = torch.load(last_path, map_location=device, weights_only=False)
@@ -469,6 +477,17 @@ def main(argv=None):
                 f"F1 {val['macro_f1']:.4f}{ema_text} | {row['epoch_seconds']:.0f}s",
                 flush=True,
             )
+
+            if epoch_callback is not None and epoch_callback(epoch, metrics["macro_f1"]):
+                stopped_early = True
+                break
+
+        if stopped_early:
+            print(f"Stopped early after epoch {epoch}")
+            tracker.artifact(history_path)
+            tracker.end(status="KILLED")
+            return {"best_val_macro_f1": best["macro_f1"], "best_epoch": best["epoch"],
+                    "history": read_history(history_path)}
 
         # ------------------------------------------------ final evaluation
         print(f"\nBest: epoch {best['epoch']} ({best['source']} weights), "

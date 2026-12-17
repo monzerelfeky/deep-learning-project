@@ -44,7 +44,10 @@ src/
 │   └── factory.py       build_model(config) — the only place models are chosen
 ├── training/
 │   ├── trainer.py       Trainer: fit / train_one_epoch / validate / checkpoints
-│   └── tuning.py        Grid Search + Random Search
+│   ├── tuning.py        Grid Search + Random Search
+│   ├── optuna_search.py Optuna, with early stopping
+│   ├── tune.py          One command for all tuning methods
+│   └── compare_tuning.py  Compares the methods: tables and figures
 ├── evaluation/
 │   ├── metrics.py       Accuracy, macro F1/precision/recall, confusion matrix
 │   └── evaluate.py      Run a model over a loader → predictions + metrics
@@ -98,6 +101,8 @@ python -m src.cli train    --config configs/transfer.yaml --set train.lr=0.0001
 python -m src.cli evaluate --config configs/transfer.yaml --checkpoint outputs/<run>/best.pt
 python -m src.cli predict  --config configs/transfer.yaml --checkpoint outputs/<run>/best.pt --image bird.jpg
 python -m src.cli tune     --config configs/tuning.yaml --strategy grid
+python -m src.training.tune --config configs/tuning_v3.yaml --strategy optuna   # or grid, random. See docs/tuning.md
+python -m src.training.compare_tuning --config configs/tuning_v3.yaml
 python -m src.cli gradcam  --config configs/transfer.yaml --checkpoint outputs/<run>/best.pt --num-samples 8
 
 # Scratch CNN V3 (final from-scratch encoder; ~45 min on an RTX 3060 laptop GPU)
@@ -122,8 +127,11 @@ python -m pytest tests/ -v -m "not integration" # offline unit tests (no dataset
 | E2 | Scratch CNN + augmentation | `scratch.yaml` |
 | E3 | ResNet18 frozen backbone | `transfer.yaml` with `model.freeze_backbone=true` |
 | E4 | ResNet18 fine-tuning | `transfer.yaml` |
-| E5 | Grid Search | `tuning.yaml --strategy grid` |
-| E6 | Random Search | `tuning.yaml --strategy random` |
+| E5 | Grid Search, first version (Scratch CNN V2) | `tuning.yaml --strategy grid` |
+| E6 | Random Search, first version (Scratch CNN V2) | `tuning.yaml --strategy random` |
+
+Milestone 2 repeats the tuning on the final models, with time measured and Optuna added (`tuning_v3.yaml`,
+`tuning_resnet18.yaml`). Method and results: [docs/tuning.md](docs/tuning.md).
 
 ## Phase 2: image captioning (Task 2.2)
 

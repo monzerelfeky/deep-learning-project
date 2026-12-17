@@ -1,4 +1,5 @@
 import itertools
+import math
 import random
 from pathlib import Path
 
@@ -26,8 +27,47 @@ def load_tuning_config(config_path):
     return config
 
 
+def is_range(values):
+    """True for a {"low": ..., "high": ..., "scale": "log" or "linear"} range."""
+    return isinstance(values, dict)
+
+
+def check_range(name, values):
+    """Reject a range that random search or Optuna could not sample from."""
+    scale = values.get("scale", "linear")
+    low, high = values.get("low"), values.get("high")
+    numbers = all(
+        isinstance(value, (int, float)) and not isinstance(value, bool)
+        for value in (low, high)
+    )
+
+    if not numbers or low >= high or scale not in ("linear", "log"):
+        raise ValueError(
+            f"Hyperparameter '{name}' needs low < high and a linear or log scale."
+        )
+
+    if scale == "log" and low <= 0:
+        raise ValueError(f"Hyperparameter '{name}' needs low > 0 for a log scale.")
+
+
+def sample_value(values, generator):
+    """Draw one value from a list of choices or from a range."""
+    if not is_range(values):
+        return generator.choice(values)
+
+    if values.get("scale", "linear") == "log":
+        return math.exp(generator.uniform(math.log(values["low"]), math.log(values["high"])))
+
+    return generator.uniform(values["low"], values["high"])
+
+
 def generate_candidates(config, strategy="grid", max_trials=None):
-    """Generate hyperparameter combinations for grid or random search."""
+    """
+    Generate hyperparameter combinations for grid or random search.
+
+    Random search draws new values if a hyperparameter is a range. With lists
+    only, it picks from the grid's combinations, so it can't find new values.
+    """
     if max_trials is not None:
         if not isinstance(max_trials, int) or isinstance(max_trials, bool):
             raise ValueError("max_trials must be a positive integer or None.")
@@ -51,11 +91,27 @@ def generate_candidates(config, strategy="grid", max_trials=None):
     if not parameters:
         raise ValueError("No hyperparameters specified.")
 
+    has_range = False
+
     for key, values in parameters.items():
-        if not isinstance(values, list) or not values:
+        if strategy == "random" and is_range(values):
+            check_range(key, values)
+            has_range = True
+        elif not isinstance(values, list) or not values:
             raise ValueError(
                 f"Hyperparameter '{key}' must contain a non-empty list."
             )
+
+    if has_range:
+        if not isinstance(n_iter, int) or isinstance(n_iter, bool) or n_iter <= 0:
+            raise ValueError("n_iter must be a positive integer.")
+
+        generator = random.Random(config["experiment"].get("seed", 42))
+        combinations = [
+            {key: sample_value(values, generator) for key, values in parameters.items()}
+            for _ in range(n_iter)
+        ]
+        return combinations[:max_trials]
 
     keys = list(parameters.keys())
     combinations = [
