@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 REPO_URL = "https://github.com/monzerelfeky/deep-learning-project.git"
-REVISION = "feature/optuna-tuning"  # pin a commit hash for the final run
+REVISION = "main"  # pin a commit hash for the final run
 JOB = "grid"  # or "random_optuna"
 
 V3 = "configs/tuning_v3.yaml"
@@ -67,7 +67,9 @@ def link_results():
     """Write results straight to the Output tab, so a stopped job still leaves them."""
     for name in ("tuning_v3", "tuning_resnet18"):
         (OUTPUT_DIR / name).mkdir(parents=True, exist_ok=True)
-        (REPO_DIR / "outputs" / name).symlink_to(OUTPUT_DIR / name)
+        committed = REPO_DIR / "outputs" / name  # saved results would block a new search
+        shutil.rmtree(committed, ignore_errors=True)
+        committed.symlink_to(OUTPUT_DIR / name)
 
 
 class Job:

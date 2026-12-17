@@ -112,6 +112,7 @@ By our rule, a difference counts if it is larger than 0.0128.
 - **Optuna was the fastest** because it stopped trial 8 after 12 of 25 epochs. That saved about 4 minutes. Grid and random search
   trained equally long (200 epochs). Their 2-minute gap comes from the machine: grid search ran in another Kaggle job.
 - **Optuna's three best trials were 5, 6 and 7**, the first three after its random start.
+- **Grid search's jump at trial 5 comes from the order of our list.** Trials 1 to 4 all use the lower learning rate, 0.03.
 
 ### Which setting matters most?
 
@@ -148,12 +149,15 @@ current one alone on 38. Our rule asks for at least 5 points, so the current set
 
 ![Both settings over a full run](../outputs/tuning_v3/full_run.png)
 
+The chart and the numbers below use the smoothed copy of the weights (EMA, `ema_val_accuracy` in `history.csv`). Both runs' best
+models come from it.
+
 **Why tuning won the short runs but not the long one:** the tuned settings learn faster, they don't end up better. Their lead
 peaks at 16.6 points at epoch 41 and then shrinks: 1.4 points on average over epochs 101 to 150, and 0.3 over the last 50. A
 25-epoch trial sees only the fast part.
 
 **What is still useful:** with the tuned settings, the model reaches 60% accuracy at epoch 71 instead of 94. That helps when training
-time is short. Finding better settings for a full run would need much longer trials: the tuned settings were still 3 points
+time is short. Finding better settings for a full run would probably need much longer trials: the tuned settings were still 3 points
 ahead over epochs 76 to 100, although both end level.
 
 The two runs used different GPUs (RTX 3060 and Kaggle T4) and loading workers (6 and 4), and there is one run of each, so small
