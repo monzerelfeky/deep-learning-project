@@ -211,7 +211,7 @@ configs/            One YAML per experiment family; split indices, class names, 
 docs/               Write-ups per task (below)
 notebooks/eda.ipynb EDA supplement (experiments only; the final code is in src/)
 outputs/            Committed figures, metrics and logs; large files are not committed
-scripts/            Kaggle training script and a colorization checkpoint check
+scripts/            Kaggle scripts for Scratch CNN V3 training and tuning runs
 src/
 ├── cli.py          The command line above
 ├── data/           Dataset loading, split, preprocessing, augmentation, captions, colorization pairs, EDA
@@ -224,7 +224,17 @@ src/
 └── utils/          MLflow tracking
 tests/              Unit tests (pytest)
 predict_ensemble.py Box-based classification ensemble (needs bird boxes)
+BEST_MODEL.json     Description of the ensemble, read by predict_ensemble.py and verify_models.py
+verify_models.py    Checks that the ensemble checkpoints load and match BEST_MODEL.json
+check_*.py          Data-pipeline sanity checks (dataset, split, labels, captions, augmentation)
+generate_*.py       Milestone 1 evaluation and Grad-CAM figures (outputs/evaluation/figures)
 ```
+
+Single-purpose modules that regenerate a result without a CLI command:
+`python -m src.data.estimate_color_prior` (colour prior for the colour-bin decoder),
+`python -m src.training.compare_transfer` and `python -m src.training.plot_scratch_results`
+(Milestone 1 comparison figures). `src/training/tuning_runner.py` is the Milestone 1 tuning loop
+(`run_project_tuning`, written for Colab); its results are in `outputs/results/`.
 
 ## Documentation
 
@@ -239,6 +249,7 @@ predict_ensemble.py Box-based classification ensemble (needs bird boxes)
 | [docs/captioning.md](docs/captioning.md) | Captioning design, results and the template-collapse analysis |
 | [docs/benchmarking.md](docs/benchmarking.md) | Every final model against published results and pretrained models |
 | [docs/checkpoints.md](docs/checkpoints.md) | Every trained checkpoint: recipe, selected epoch, scores, contents, how to load it |
+| [docs/Team4_Final_Report.pdf](docs/Team4_Final_Report.pdf) | The final project report (PDF): every phase, experiment, failure and result |
 
 ## Team 4
 
