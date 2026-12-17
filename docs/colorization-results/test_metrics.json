@@ -1,0 +1,61 @@
+{
+  "split": "official_test",
+  "images": 5794,
+  "exp10": {
+    "regression_checkpoint": "checkpoints/colorization/COL_EXP_04_frozen_combined_full_recovery/best_model.pt",
+    "bins_checkpoint": "checkpoints/colorization_bins/COL_EXP_07A_bins_unweighted/best_delta_e.pt",
+    "regression_weight": 0.6,
+    "bins_weight": 0.4,
+    "regression_flip": true,
+    "temperature": 0.75
+  },
+  "ddcolor": "ddcolor_modelscope, external pretrained baseline",
+  "metrics": {
+    "Grayscale": {
+      "psnr": 22.65982911139881,
+      "mae": 0.0586531364882861,
+      "ssim": 0.9281219819269387,
+      "delta_e": 17.95494082147758
+    },
+    "EXP-10": {
+      "psnr": 24.65367609671901,
+      "mae": 0.04458666680165955,
+      "ssim": 0.9374530251206387,
+      "delta_e": 13.281656909779018
+    },
+    "DDColor": {
+      "psnr": 22.93571783354828,
+      "mae": 0.0518070536242553,
+      "ssim": 0.9188887368287142,
+      "delta_e": 15.203714590999311
+    }
+  },
+  "fixed_examples": [
+    "Black_Footed_Albatross_0001_796111.jpg",
+    "Black_Billed_Cuckoo_0089_795322.jpg",
+    "California_Gull_0131_40963.jpg",
+    "Western_Meadowlark_0033_78312.jpg",
+    "Chipping_Sparrow_0109_108162.jpg",
+    "Common_Tern_0088_147941.jpg",
+    "Nashville_Warbler_0120_167149.jpg",
+    "Common_Yellowthroat_0125_190902.jpg"
+  ],
+  "largest_exp10_delta_e": [
+    {
+      "file_name": "Green_Violetear_0064_795661.jpg",
+      "delta_e": 58.261253356933594
+    },
+    {
+      "file_name": "Great_Crested_Flycatcher_0124_29294.jpg",
+      "delta_e": 57.69429397583008
+    },
+    {
+      "file_name": "Rufous_Hummingbird_0009_59405.jpg",
+      "delta_e": 56.61658477783203
+    },
+    {
+      "file_name": "Ruby_Throated_Hummingbird_0008_58204.jpg",
+      "delta_e": 56.185157775878906
+    }
+  ]
+}
