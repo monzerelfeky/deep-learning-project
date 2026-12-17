@@ -1,0 +1,4 @@
+run,trial,seed,lr_scale,weight_decay,val_macro_f1,val_accuracy,best_epoch,epochs_run,stopped_early,seconds,device
+current_repeat_01,1,43,1.0,0.001,0.7128888888888888,0.717391304347826,19,20,False,467.0,Tesla T4
+current_repeat_02,2,44,1.0,0.001,0.7209246031746033,0.7290969899665551,20,20,False,462.4,Tesla T4
+current_repeat_03,3,45,1.0,0.001,0.7193888888888889,0.725752508361204,20,20,False,462.4,Tesla T4

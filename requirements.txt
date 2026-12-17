@@ -11,6 +11,7 @@ datasets>=5.0
 PyYAML>=6.0
 tqdm>=4.66
 mlflow>=2.10
+optuna>=4.0
 grad-cam>=1.5
 jupyter>=1.0
 pytest>=8.0

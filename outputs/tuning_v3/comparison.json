@@ -1,0 +1,97 @@
+{
+  "left_out_of_repeat_comparison": [],
+  "repeats": {
+    "pooled_sd": 0.007829079953952897,
+    "smallest_difference_that_counts": 0.012784834028424678,
+    "pairs": [
+      {
+        "first": "grid",
+        "second": "random",
+        "difference": 0.0025734053528171236,
+        "result": "no clear winner",
+        "tukey_p_value": 0.9764600682209165
+      },
+      {
+        "first": "grid",
+        "second": "optuna",
+        "difference": -0.01468434513829249,
+        "result": "optuna",
+        "tukey_p_value": 0.17778581575470798
+      },
+      {
+        "first": "grid",
+        "second": "current",
+        "difference": 0.03318204222964283,
+        "result": "grid",
+        "tukey_p_value": 0.00367304862547968
+      },
+      {
+        "first": "random",
+        "second": "optuna",
+        "difference": -0.017257750491109614,
+        "result": "optuna",
+        "tukey_p_value": 0.10162255212201132
+      },
+      {
+        "first": "random",
+        "second": "current",
+        "difference": 0.030608636876825704,
+        "result": "random",
+        "tukey_p_value": 0.006003293846913005
+      },
+      {
+        "first": "optuna",
+        "second": "current",
+        "difference": 0.04786638736793532,
+        "result": "optuna",
+        "tukey_p_value": 0.000321409628452729
+      }
+    ],
+    "highest_repeat_mean": "optuna"
+  },
+  "rank_correlation_with_score": {
+    "trials": 23,
+    "optimizer.lr": 0.8634664531962356,
+    "optimizer.weight_decay": -0.07994140250982974,
+    "regularization.mix_prob": -0.44240863128110747
+  },
+  "early_stopping_check": {
+    "grid": {
+      "would_stop": [
+        {
+          "run": "grid_08",
+          "epoch": 12,
+          "final_rank": 4
+        }
+      ],
+      "would_lose_the_best_trial": false,
+      "rank_correlation_epoch_12_vs_final": 0.4047619047619048
+    },
+    "random": {
+      "would_stop": [
+        {
+          "run": "random_05",
+          "epoch": 12,
+          "final_rank": 7
+        },
+        {
+          "run": "random_06",
+          "epoch": 12,
+          "final_rank": 5
+        },
+        {
+          "run": "random_07",
+          "epoch": 12,
+          "final_rank": 4
+        },
+        {
+          "run": "random_08",
+          "epoch": 16,
+          "final_rank": 3
+        }
+      ],
+      "would_lose_the_best_trial": false,
+      "rank_correlation_epoch_12_vs_final": 0.9523809523809524
+    }
+  }
+}

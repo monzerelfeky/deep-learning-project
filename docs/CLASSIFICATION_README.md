@@ -78,6 +78,7 @@ Stronger regularization training:
 ## Experiment Results
 
 Training histories and summaries: outputs/training/
+Hyperparameter tuning: outputs/tuning_v3/ and outputs/tuning_resnet18/, explained in docs/tuning.md
 TTA experiments: outputs/tta_validation/
 Official test evaluation: outputs/final_evaluation/
 Experiment tracking: mlruns/
@@ -90,7 +91,6 @@ checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt
 
 ## Outstanding Work
 
-- Grid Search and Random Search for the enhanced ResNet18. Both were already run for Scratch CNN V2, see outputs/comparison/.
 - Milestone 2 colorization and captioning.
 - Final unified CLI and remaining project documentation.
 - Verify remaining Grad-CAM and benchmarking requirements.

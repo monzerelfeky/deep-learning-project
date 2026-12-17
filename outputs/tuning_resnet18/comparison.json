@@ -1,0 +1,36 @@
+{
+  "left_out_of_repeat_comparison": [],
+  "repeats": {
+    "pooled_sd": 0.00763369906911957,
+    "smallest_difference_that_counts": 0.012465778379534588,
+    "pairs": [
+      {
+        "first": "grid",
+        "second": "random",
+        "difference": -0.006398027898027903,
+        "result": "no clear winner",
+        "tukey_p_value": 0.5886980108523047
+      },
+      {
+        "first": "grid",
+        "second": "current",
+        "difference": -0.00061604136604132,
+        "result": "no clear winner",
+        "tukey_p_value": 0.9946336089721862
+      },
+      {
+        "first": "random",
+        "second": "current",
+        "difference": 0.005781986531986583,
+        "result": "no clear winner",
+        "tukey_p_value": 0.6442794792019084
+      }
+    ],
+    "highest_repeat_mean": "random"
+  },
+  "rank_correlation_with_score": {
+    "trials": 12,
+    "lr_scale": 0.5623979750756762,
+    "weight_decay": -0.2624377497058965
+  }
+}

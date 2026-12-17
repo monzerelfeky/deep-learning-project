@@ -248,6 +248,8 @@ Northern Waterthrush, Forster's vs Least Tern).
   made training **6x slower** (147 vs 866 img/s for a plain ResNet18), so it is off. Each Windows
   DataLoader worker takes about 70 s to start and about 0.5 GB of RAM, so only the train loader
   uses (persistent) workers and the 598 validation images are cached on the GPU once.
+- **Tuning (added for Milestone 2).** Grid Search, Random Search and Optuna found settings that learn faster but end at the
+  same validation accuracy (65.9% against 65.7%), so the recipe above is unchanged. See `docs/tuning.md`.
 - **Next steps:** longer schedule (300 epochs), higher resolution (fine-grained cues are small),
   SiLU activation, and a seed sweep.
 

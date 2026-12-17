@@ -71,7 +71,7 @@ def get_lr_multiplier(
         * (1 + math.cos(math.pi * progress))
     )
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/transfer_enhanced.yaml")
     parser.add_argument("--mode", choices=("frozen", "finetune"), required=True)
@@ -88,7 +88,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--init-checkpoint", type=Path, default=None)
     parser.add_argument("--no-pretrained", action="store_true",
                         help="Do not download ImageNet weights; for smoke tests only.")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def seed_everything(seed: int) -> None:
@@ -142,7 +142,7 @@ def validate_one_epoch_limited(model, loader, criterion, device, max_batches=Non
     return running_loss / total, correct / total, macro_f1
 
 
-def _mlflow_context(run_name: str):
+def _mlflow_context(run_name: str, experiment_name: str):
     if mlflow is None:
         print("MLflow is not installed; metrics will still be saved to CSV and checkpoints.")
         return nullcontext()
@@ -151,7 +151,7 @@ def _mlflow_context(run_name: str):
     "sqlite:///mlflow.db",
     )
     mlflow.set_tracking_uri(tracking_uri)
-    mlflow.set_experiment("cub200-resnet18-transfer-learning")
+    mlflow.set_experiment(experiment_name)
     return mlflow.start_run(run_name=run_name)
 
 def build_enhanced_optimizer(
@@ -198,8 +198,14 @@ def build_enhanced_optimizer(
     )
 
 
-def main() -> None:
-    args = parse_args()
+def main(argv=None) -> dict:
+    """
+    Train one model and return its summary.
+
+    The optional "output" section of the config changes where results go:
+    history_dir, checkpoint_dir and mlflow_experiment.
+    """
+    args = parse_args(argv)
     config_path = Path(args.config)
     if not config_path.is_file():
         raise FileNotFoundError(f"Configuration file not found: {config_path}")
@@ -209,6 +215,7 @@ def main() -> None:
     project = full_config["project"]
     data_config = full_config["data"]
     experiment = full_config["experiments"][args.mode]
+    output = full_config.get("output", {})
 
     seed = int(project.get("seed", 42))
     epochs = args.epochs if args.epochs is not None else int(experiment["epochs"])
@@ -313,10 +320,10 @@ def main() -> None:
     )
 )
 
-    checkpoint_dir = Path("checkpoints") / "resnet18" / run_name
+    checkpoint_dir = Path(output.get("checkpoint_dir", "checkpoints/resnet18")) / run_name
     best_path = checkpoint_dir / "best_model.pt"
     last_path = checkpoint_dir / "last_model.pt"
-    history_path = Path("outputs") / "training" / f"{run_name}.csv"
+    history_path = Path(output.get("history_dir", "outputs/training")) / f"{run_name}.csv"
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     history_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -347,7 +354,9 @@ def main() -> None:
 
     run_config.update({"experiment_settings": experiment, "actual_base_lrs": base_lrs, "progressive": progressive and not freeze_backbone, "scheduler": "plateau" if freeze_backbone else "stage_cosine", "amp": device.type == "cuda", "init_checkpoint": str(args.init_checkpoint) if args.init_checkpoint else None, "num_workers": int(data_config.get("num_workers", 0)), "split_config": data_config.get("split_config")})
 
-    with _mlflow_context(run_name):
+    with _mlflow_context(
+        run_name, output.get("mlflow_experiment", "cub200-resnet18-transfer-learning")
+    ):
         if mlflow is not None:
             mlflow.log_params({key: str(value) for key, value in run_config.items()})
             mlflow.log_param("best_checkpoint_path", str(best_path))
@@ -496,6 +505,8 @@ def main() -> None:
     print(f"Best checkpoint: {best_path}")
     print(f"Epoch history: {history_path}")
     print(f"Summary: {summary_path}")
+
+    return summary
 
 
 if __name__ == "__main__":

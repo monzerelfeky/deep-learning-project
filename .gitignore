@@ -51,6 +51,10 @@ outputs/training/*
 !outputs/training/*.csv
 !outputs/training/*.json
 
+# Hyperparameter tuning
+!outputs/tuning_v3/
+!outputs/tuning_resnet18/
+
 # Test-Time Augmentation results
 !outputs/tta_validation/
 outputs/tta_validation/*
