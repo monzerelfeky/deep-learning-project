@@ -116,6 +116,7 @@ python -m src.cli <command> --task <classification | colorization | captioning> 
 | `tune` / `compare-tuning` | Grid Search, Random Search, Optuna, and their comparison. |
 | `eda` | Exploratory data analysis figures and tables. |
 | `export-runs` | Export tracked MLflow runs to `outputs/tracking/` (CSV and Markdown). |
+| `app` | Local web page: upload a photo, see species + Grad-CAM, colorization and caption together. |
 | `routes` | Lists the module behind every command. |
 
 The CLI hands each command to the task's own module, so all of that module's options work too:
@@ -134,6 +135,19 @@ python -m src.cli gradcam --image bird.jpg                                      
 
 Use another checkpoint with `--checkpoint PATH`, and run on a CPU with `--device cpu`.
 The ensemble that needs human-drawn bird boxes has its own script: `python -m src.inference.ensemble --image bird.jpg --bbox X Y W H`.
+
+### Web demo
+
+```bash
+python -m src.cli app                 # opens http://127.0.0.1:7860 in the browser
+python -m src.cli app --port 8000 --no-browser --device cpu
+```
+
+Drop a bird photo on the page and press **Analyse**. One request runs all three tasks on the shared encoder:
+the top-5 species with a Grad-CAM heatmap, the grayscale input next to its colorized version, and the
+generated caption. Tick *Zoom in on the bird first* to use the automatic crop. The page runs locally and
+uses only the Python standard library, so nothing extra is installed. A task whose checkpoint is missing
+is shown as unavailable; the other panels still work (colorization needs both checkpoints from section 2).
 
 ### 3.2 Training (reproduce the final models)
 
@@ -219,6 +233,7 @@ src/
 ├── training/       Training loops per task, SCST, MixUp/CutMix, EMA, Grid/Random/Optuna tuning
 ├── evaluation/     Metrics per task, test evaluations, benchmark, automatic crop, error analysis
 ├── inference/      classifier.py, captioner.py and ensemble.py (image in, answer out)
+├── app/            Local web demo (server.py + index.html), started with `python -m src.cli app`
 ├── visualization/  Grad-CAM, training curves, colorization and caption figures
 └── utils/          MLflow tracking
 tests/              Unit tests (pytest)
