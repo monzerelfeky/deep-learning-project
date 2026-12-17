@@ -1,0 +1,74 @@
+{
+  "checkpoint": "checkpoints/scratch_cnn_v3/scratch_v3_final/best_model.pt",
+  "split": "val",
+  "images": 598,
+  "accuracy": 0.657190635451505,
+  "cases": [
+    {
+      "index": 508,
+      "file": "Mourning_Warbler_0078_795377.jpg",
+      "true": 169,
+      "pred": 169,
+      "confidence": 0.9218637347221375,
+      "true_prob": 0.9218637347221375,
+      "true_name": "Mourning Warbler",
+      "pred_name": "Mourning Warbler",
+      "correct": true
+    },
+    {
+      "index": 90,
+      "file": "Black_Billed_Cuckoo_0077_26222.jpg",
+      "true": 30,
+      "pred": 30,
+      "confidence": 0.7685379385948181,
+      "true_prob": 0.7685379385948181,
+      "true_name": "Black billed Cuckoo",
+      "pred_name": "Black billed Cuckoo",
+      "correct": true
+    },
+    {
+      "index": 16,
+      "file": "Least_Auklet_0018_795077.jpg",
+      "true": 5,
+      "pred": 5,
+      "confidence": 0.9072418808937073,
+      "true_prob": 0.9072418808937073,
+      "true_name": "Least Auklet",
+      "pred_name": "Least Auklet",
+      "correct": true
+    },
+    {
+      "index": 346,
+      "file": "Chipping_Sparrow_0032_108882.jpg",
+      "true": 115,
+      "pred": 129,
+      "confidence": 0.9421716332435608,
+      "true_prob": 0.000695947848726064,
+      "true_name": "Chipping Sparrow",
+      "pred_name": "Tree Sparrow",
+      "correct": false
+    },
+    {
+      "index": 497,
+      "file": "Hooded_Warbler_0039_164928.jpg",
+      "true": 166,
+      "pred": 179,
+      "confidence": 0.9354462623596191,
+      "true_prob": 0.012788912281394005,
+      "true_name": "Hooded Warbler",
+      "pred_name": "Wilson Warbler",
+      "correct": false
+    },
+    {
+      "index": 195,
+      "file": "Western_Gull_0115_54950.jpg",
+      "true": 65,
+      "pred": 60,
+      "confidence": 0.9113080501556396,
+      "true_prob": 0.003379619447514415,
+      "true_name": "Western Gull",
+      "pred_name": "Heermann Gull",
+      "correct": false
+    }
+  ]
+}
