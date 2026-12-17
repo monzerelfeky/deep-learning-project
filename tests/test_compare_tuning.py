@@ -174,5 +174,6 @@ def test_command_writes_every_table_and_figure(tmp_path):
     assert report["left_out_of_repeat_comparison"] == []
     saved = json.loads((tmp_path / "comparison.json").read_text(encoding="utf-8"))
     assert saved["repeats"]["highest_repeat_mean"] == report["repeats"]["highest_repeat_mean"]
-    for name in ("comparison.csv", "search_progress.png", "repeats.png", "settings_effect.png"):
+    for name in ("comparison.csv", "search_progress.png", "repeats.png", "settings_effect.png",
+                 "full_run.png"):
         assert (tmp_path / name).stat().st_size > 0

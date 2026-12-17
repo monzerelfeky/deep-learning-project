@@ -467,6 +467,7 @@ training runs can be luck.
 | The ResNet18 was trained at 384 px | Feed it 384 px, not 224 px | 71.1% at 224 px, 78.4% at 384 px* | Yes. Use the size a model was trained on |
 | The scratch CNN was too small and trained too briefly | Larger network and batches, longer training, `strong` augmentation, Mixup and CutMix | 16.1% (20.9% after tuning) → 65.7%, all changes together | Yes |
 | `strong` breaks two EDA rules | `bird_safe` | 65.7% → 68.1%, one run each: no clear winner | Not yet. `strong` stays the default |
+| In short tuning runs, a higher learning rate learned faster | Tuned settings ([tuning.md](tuning.md)) | 65.7% → 65.9%, one run each: a tie | No. Faster at first, not better at the end |
 | Human-drawn boxes center the bird | Ensemble with a bounding-box model | 78.4% → 80.8% | Only when boxes are available |
 | Looking at the center more closely | Center zoom, averaged with the full photo | 78.4% → 77.6%* | No |
 | Several views of the same photo | Flip, and five crops with flips | 78.4% → 77.9% and 77.4% | No |

@@ -42,3 +42,7 @@ tuning:
   optuna:
     startup_trials: 4                       # Optuna's default of 10 would make all 8 trials random
     first_prune_epoch: 12                   # earlier scores are too low to judge a trial
+
+full_runs:                                  # compared in full_run.png
+  current: outputs/training/scratch_v3/history.csv
+  tuned: outputs/training/scratch_v3_tuned/history.csv

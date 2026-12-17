@@ -10,6 +10,7 @@ Writes to the config's output_dir:
   search_progress.png   best score so far, by trial and by minutes
   repeats.png           the best settings of each method, run again with new seeds
   settings_effect.png   score of every trial against each setting
+  full_run.png          current and tuned settings over a full training run, if the config has full_runs
 
 Rule, fixed before the runs: two methods differ only if the averages of their repeats are
 further apart than 2 x pooled standard deviation x sqrt(2 / repeats). The saved Tukey p-values are
@@ -272,6 +273,27 @@ def plot_settings(config, trials, parameters, path):
     plt.close(fig)
 
 
+def plot_full_runs(runs, trial_epochs, path):
+    """Validation accuracy (EMA weights) of the current and the tuned settings, epoch by epoch."""
+    fig, ax = plt.subplots(figsize=(8.5, 4.2))
+    ax.axvline(trial_epochs, color=TEXT_2, linewidth=1, linestyle=":", zorder=1)
+    ax.annotate(f"A tuning trial ends here (epoch {trial_epochs})", (trial_epochs, 1),
+                xycoords=("data", "axes fraction"), xytext=(0, 4), textcoords="offset points",
+                ha="center", va="bottom", fontsize=9, color=TEXT_2)
+
+    for name, label, color in (("current", "Current settings", METHODS["current"][1]),
+                               ("tuned", "Tuned settings (from Optuna)", METHODS["optuna"][1])):
+        history = pd.read_csv(runs[name])
+        ax.plot(history["epoch"], 100 * history["ema_val_accuracy"], color=color, label=label)
+
+    ax.set(xlabel="Epoch", ylabel="Validation accuracy (%)")
+    ax.set_xlim(0, len(history))
+    ax.set_ylim(bottom=0)
+    ax.legend(frameon=False, loc="lower right")
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -312,6 +334,9 @@ def main(argv=None):
         plot_settings(config, trials, parameters, output_dir / "settings_effect.png")
         if repeats:
             plot_repeats(trials, repeats, output_dir / "repeats.png", parameters)
+        if "full_runs" in config:
+            plot_full_runs(config["full_runs"], config["training"]["epochs"],
+                           output_dir / "full_run.png")
 
     print(table.T.to_string())
     print(json.dumps(report, indent=2))
