@@ -75,3 +75,8 @@ outputs/final_evaluation/*
 # Automatic bird crop and error analysis
 !outputs/auto_crop/
 !outputs/error_analysis/
+
+# Captioning: commit figures, logs and per-run metrics; features and predictions are regenerated
+!outputs/captioning/
+outputs/captioning/features/
+outputs/captioning/**/test_predictions.json

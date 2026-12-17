@@ -1,0 +1,41 @@
+{
+  "best_epoch": "scst 14",
+  "decoding": {
+    "name": "beam3",
+    "beam_size": 3,
+    "length_penalty": 0.7
+  },
+  "num_parameters": 5684391,
+  "decoder": "lstm",
+  "encoder": "checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt",
+  "val": {
+    "bleu1": 0.9163413273841443,
+    "bleu2": 0.8319043849862146,
+    "bleu3": 0.7464210543618129,
+    "bleu4": 0.663678695399161,
+    "rouge_l": 0.7440156759216213,
+    "cider": 0.7083258298123584,
+    "distinct_1": 0.004601226993865031,
+    "distinct_2": 0.011560693641618497,
+    "vocab_used": 33,
+    "unique_pct": 9.364548494983278,
+    "mean_length": 11.993311036789297,
+    "strategy": "beam3",
+    "seconds": 1.097146987915039
+  },
+  "test": {
+    "bleu1": 0.9168764655953602,
+    "bleu2": 0.8375583311581317,
+    "bleu3": 0.7574464017892402,
+    "bleu4": 0.679805423525455,
+    "rouge_l": 0.755155316916922,
+    "cider": 0.749957711109991,
+    "meteor": 0.40174776215362185,
+    "distinct_1": 0.0005179036411503215,
+    "distinct_2": 0.0015537454682423844,
+    "vocab_used": 36,
+    "unique_pct": 1.7604418363824645,
+    "mean_length": 11.997065930272695,
+    "novel_pct": 1.3289609941318605
+  }
+}

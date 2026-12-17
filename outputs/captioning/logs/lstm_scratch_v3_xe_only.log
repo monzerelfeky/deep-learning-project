@@ -1,0 +1,48 @@
+Loading CUB dataset: train (Multimodal-Fatima/CUB_train @ bd39889)
+Using the latest cached version of the dataset since Multimodal-Fatima/CUB_train couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at C:\Users\lenovo\.cache\huggingface\datasets\Multimodal-Fatima___cub_train\default\0.0.0\bd3988995e6db193427255abdebd522afe24ce76 (last modified on Wed Dec 16 13:56:32 2026).
+Dataset loaded successfully!
+Total samples: 5994
+Loading CUB dataset: test (Multimodal-Fatima/CUB_test @ 82447a4)
+Using the latest cached version of the dataset since Multimodal-Fatima/CUB_test couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at C:\Users\lenovo\.cache\huggingface\datasets\Multimodal-Fatima___cub_test\default\0.0.0\82447a42c5e05c7fe21cd36accfdf399148e8668 (last modified on Wed Dec 16 14:01:38 2026).
+Dataset loaded successfully!
+Total samples: 5794
+Excluded 3 records: 1 from train, 2 from validation
+Vocabulary 1190 words | 52895 training captions (457 longer than 32 words dropped)
+[features] train: loaded (5393, 2, 49, 512) from scratch_v3_final_train_2fbcb1c732a81be9.pt
+[features] val: loaded (598, 1, 49, 512) from scratch_v3_final_val_374d0d54a51a039e.pt
+[features] test: loaded (5794, 1, 49, 512) from scratch_v3_final_test_2b3a8df55c05ad02.pt
+Decoder: lstm | 5,684,391 parameters | device cuda
+[ 1/30] train 4.783 | val loss 3.115 | BLEU-4 0.466 CIDEr 0.211 ROUGE-L 0.600 | unique 5% | 37s  *
+      e.g. "this bird has a black crown and a long pointy beak"
+[ 2/30] train 3.469 | val loss 2.855 | BLEU-4 0.503 CIDEr 0.371 ROUGE-L 0.618 | unique 13% | 33s  *
+      e.g. "this bird has a long neck and a long bill"
+[ 3/30] train 3.317 | val loss 2.774 | BLEU-4 0.506 CIDEr 0.393 ROUGE-L 0.622 | unique 19% | 33s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[ 4/30] train 3.243 | val loss 2.731 | BLEU-4 0.504 CIDEr 0.399 ROUGE-L 0.622 | unique 28% | 34s  *
+      e.g. "this bird is black with white and has a long pointy beak"
+[ 5/30] train 3.193 | val loss 2.702 | BLEU-4 0.591 CIDEr 0.574 ROUGE-L 0.681 | unique 29% | 40s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[ 6/30] train 3.154 | val loss 2.682 | BLEU-4 0.498 CIDEr 0.417 ROUGE-L 0.618 | unique 37% | 162s
+      e.g. "this bird has wings that are black and has a long bill"
+[ 7/30] train 3.122 | val loss 2.668 | BLEU-4 0.507 CIDEr 0.451 ROUGE-L 0.625 | unique 40% | 193s
+      e.g. "this bird has wings that are black and has a long bill"
+[ 8/30] train 3.093 | val loss 2.658 | BLEU-4 0.485 CIDEr 0.404 ROUGE-L 0.609 | unique 43% | 200s
+      e.g. "this bird is brown with white and has a long pointy beak"
+[ 9/30] train 3.067 | val loss 2.655 | BLEU-4 0.503 CIDEr 0.457 ROUGE-L 0.624 | unique 42% | 27s
+      e.g. "this bird has wings that are black and has a long bill"
+[10/30] train 3.044 | val loss 2.647 | BLEU-4 0.483 CIDEr 0.414 ROUGE-L 0.611 | unique 48% | 26s
+      e.g. "this bird has wings that are black and has a long bill"
+[11/30] train 3.022 | val loss 2.644 | BLEU-4 0.486 CIDEr 0.418 ROUGE-L 0.610 | unique 42% | 30s
+      e.g. "this bird has wings that are black and has a long bill"
+Early stopping: no CIDEr-D gain for 6 epochs.
+
+Best epoch 5 (val CIDEr-D 0.574). Decoding strategies on val:
+  greedy          BLEU-4 0.591 | CIDEr 0.574 | ROUGE-L 0.681 | unique 29% | len 12.9
+  beam3           BLEU-4 0.666 | CIDEr 0.710 | ROUGE-L 0.745 | unique 8% | len 12.0
+  beam5           BLEU-4 0.667 | CIDEr 0.716 | ROUGE-L 0.747 | unique 8% | len 12.0
+  beam3_norepeat  BLEU-4 0.666 | CIDEr 0.710 | ROUGE-L 0.745 | unique 8% | len 12.0
+Chosen decoding: beam5
+
+TEST (beam5): BLEU-1 0.918 BLEU-4 0.674 | METEOR 0.398 | ROUGE-L 0.753 | CIDEr-D 0.729 | unique 1.4% | novel 0.3%

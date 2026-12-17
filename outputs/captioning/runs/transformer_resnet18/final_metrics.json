@@ -1,0 +1,41 @@
+{
+  "best_epoch": "scst 8",
+  "decoding": {
+    "name": "beam3",
+    "beam_size": 3,
+    "length_penalty": 0.7
+  },
+  "num_parameters": 13529600,
+  "decoder": "transformer",
+  "encoder": "checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt",
+  "val": {
+    "bleu1": 0.9157601115758833,
+    "bleu2": 0.8329389040160371,
+    "bleu3": 0.7490599081984024,
+    "bleu4": 0.6684636915572916,
+    "rouge_l": 0.7448022486241994,
+    "cider": 0.7707858323110965,
+    "distinct_1": 0.0036262203626220364,
+    "distinct_2": 0.00776019476567255,
+    "vocab_used": 26,
+    "unique_pct": 8.02675585284281,
+    "mean_length": 11.989966555183946,
+    "strategy": "beam3",
+    "seconds": 3.4549992084503174
+  },
+  "test": {
+    "bleu1": 0.9153577033272252,
+    "bleu2": 0.8369357872108044,
+    "bleu3": 0.7572220037214201,
+    "bleu4": 0.6802016991541844,
+    "rouge_l": 0.7542337533631861,
+    "cider": 0.7909769482411737,
+    "meteor": 0.4001717970037498,
+    "distinct_1": 0.00041752451156830845,
+    "distinct_2": 0.000989585787663164,
+    "vocab_used": 29,
+    "unique_pct": 1.501553331032102,
+    "mean_length": 11.987745944080082,
+    "novel_pct": 1.501553331032102
+  }
+}
