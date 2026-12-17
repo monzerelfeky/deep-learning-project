@@ -85,6 +85,7 @@ python -m src.cli <command> --task <classification | colorization | captioning> 
 | `gradcam` | Grad-CAM heatmaps for a photo, or for correct and wrong predictions of a split. |
 | `tune` / `compare-tuning` | Grid Search, Random Search, Optuna, and their comparison. |
 | `eda` | Exploratory data analysis figures and tables. |
+| `export-runs` | Export tracked MLflow runs to `outputs/tracking/` (CSV and Markdown). |
 | `routes` | Lists the module behind every command. |
 
 The CLI hands each command to the task's own module, so all of that module's options work too:
@@ -153,6 +154,8 @@ The test split is scored only after a model is chosen on validation; tuning neve
 python -m src.cli eda --out outputs/eda --fetch-cub-meta            # all EDA figures and outputs/eda/summary.json
 python -m src.cli tune --config configs/tuning_v3.yaml --strategy optuna    # or grid, random, current
 python -m src.cli compare-tuning --config configs/tuning_v3.yaml            # time, trials, best score per method
+python -m src.cli export-runs                                              # MLflow runs table -> outputs/tracking/
+python -m src.cli export-runs --uri file:./mlruns                          # colorization store
 ```
 
 ### 3.5 Tests

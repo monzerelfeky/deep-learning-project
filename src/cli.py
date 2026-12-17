@@ -3,7 +3,7 @@ One command line for every task of the project (spec 5.3).
 
     python -m src.cli <command> --task <task> [options]
 
-    commands  train | evaluate | predict | gradcam | tune | compare-tuning | eda | routes
+    commands  train | evaluate | predict | gradcam | tune | compare-tuning | eda | export-runs | routes
     tasks     classification (cls) | colorization (color) | captioning (caption)
 
 Examples:
@@ -19,6 +19,7 @@ Examples:
     python -m src.cli predict  --task caption        --image bird.jpg
     python -m src.cli gradcam  --split val
     python -m src.cli tune     --config configs/tuning_v3.yaml --strategy optuna
+    python -m src.cli export-runs --uri sqlite:///mlflow.db                   # MLflow runs -> CSV/Markdown
     python -m src.cli routes                                                  # what runs for each command
 
 Each command runs the task's own module (listed by `routes`), so every option of
@@ -105,6 +106,8 @@ ROUTES: Dict[Tuple[str, Optional[str], Optional[str]], Route] = {
     ("compare-tuning", None, None): Route(
         "src.training.compare_tuning", "Tables and figures comparing the tuning methods"),
     ("eda", None, None): Route("src.data.eda", "Exploratory data analysis figures and tables"),
+    ("export-runs", None, None): Route(
+        "src.utils.export_runs", "Export tracked MLflow runs to a CSV and Markdown table"),
 }
 
 TASK_COMMANDS = ("train", "evaluate", "predict")
@@ -185,7 +188,7 @@ def build_parser():
                                   "evaluate classification: resnet18 (default) | all")
         sub.add_argument("--dry-run", action="store_true", help="print the module call and stop")
 
-    for command in ("gradcam", "tune", "compare-tuning", "eda"):
+    for command in ("gradcam", "tune", "compare-tuning", "eda", "export-runs"):
         sub = commands.add_parser(command, help=ROUTES[(command, None, None)].summary, add_help=False,
                                   allow_abbrev=False)
         sub.add_argument("--dry-run", action="store_true", help="print the module call and stop")
