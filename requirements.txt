@@ -15,5 +15,6 @@ optuna>=4.0
 grad-cam>=1.5
 jupyter>=1.0
 pytest>=8.0
+pycocoevalcap>=1.2          # BLEU, METEOR (needs Java), ROUGE-L, CIDEr-D for captioning
 kornia==0.8.2
 scikit-image==0.25.2

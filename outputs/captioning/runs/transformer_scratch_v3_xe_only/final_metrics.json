@@ -1,0 +1,41 @@
+{
+  "best_epoch": 5,
+  "decoding": {
+    "name": "beam3",
+    "beam_size": 3,
+    "length_penalty": 0.7
+  },
+  "num_parameters": 13529600,
+  "decoder": "transformer",
+  "encoder": "checkpoints/scratch_cnn_v3/scratch_v3_final/best_model.pt",
+  "val": {
+    "bleu1": 0.9224546722453385,
+    "bleu2": 0.8279642167722328,
+    "bleu3": 0.7341335267760546,
+    "bleu4": 0.6500386470124941,
+    "rouge_l": 0.74357592578237,
+    "cider": 0.7307374935388872,
+    "distinct_1": 0.0048814504881450485,
+    "distinct_2": 0.013390139987827145,
+    "vocab_used": 35,
+    "unique_pct": 11.20401337792642,
+    "mean_length": 11.989966555183946,
+    "strategy": "beam3",
+    "seconds": 4.4778172969818115
+  },
+  "test": {
+    "bleu1": 0.9207625899280443,
+    "bleu2": 0.830619509844856,
+    "bleu3": 0.7423339904855398,
+    "bleu4": 0.6609606555508583,
+    "rouge_l": 0.748333011646957,
+    "cider": 0.7448549259128131,
+    "meteor": 0.39535771109165435,
+    "distinct_1": 0.0005899280575539568,
+    "distinct_2": 0.0018836530311116693,
+    "vocab_used": 41,
+    "unique_pct": 2.537107352433552,
+    "mean_length": 11.995167414566794,
+    "novel_pct": 0.9492578529513289
+  }
+}

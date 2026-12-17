@@ -1,0 +1,117 @@
+Loading CUB dataset: train (Multimodal-Fatima/CUB_train @ bd39889)
+Using the latest cached version of the dataset since Multimodal-Fatima/CUB_train couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at C:\Users\lenovo\.cache\huggingface\datasets\Multimodal-Fatima___cub_train\default\0.0.0\bd3988995e6db193427255abdebd522afe24ce76 (last modified on Wed Dec 16 13:56:32 2026).
+Dataset loaded successfully!
+Total samples: 5994
+Loading CUB dataset: test (Multimodal-Fatima/CUB_test @ 82447a4)
+Using the latest cached version of the dataset since Multimodal-Fatima/CUB_test couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at C:\Users\lenovo\.cache\huggingface\datasets\Multimodal-Fatima___cub_test\default\0.0.0\82447a42c5e05c7fe21cd36accfdf399148e8668 (last modified on Wed Dec 16 14:01:38 2026).
+Dataset loaded successfully!
+Total samples: 5794
+Excluded 3 records: 1 from train, 2 from validation
+Vocabulary 1190 words | 52895 training captions (457 longer than 32 words dropped)
+[features] train: loaded (5393, 2, 49, 512) from resnet18_enhanced_strong_regularization_train_e63674be6a8e25ab.pt
+[features] val: loaded (598, 1, 49, 512) from resnet18_enhanced_strong_regularization_val_5173ce61270f62c4.pt
+[features] test: loaded (5794, 1, 49, 512) from resnet18_enhanced_strong_regularization_test_3361f22a3063e484.pt
+Decoder: lstm | 5,684,391 parameters | device cuda
+[ 1/30] train 4.768 | val loss 3.092 | BLEU-4 0.501 CIDEr 0.314 ROUGE-L 0.616 | unique 12% | 28s  *
+      e.g. "this bird has a white belly and a long pointy beak"
+[ 2/30] train 3.460 | val loss 2.844 | BLEU-4 0.522 CIDEr 0.417 ROUGE-L 0.627 | unique 20% | 26s  *
+      e.g. "this bird has a long neck and a long bill"
+[ 3/30] train 3.311 | val loss 2.762 | BLEU-4 0.527 CIDEr 0.423 ROUGE-L 0.631 | unique 26% | 25s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[ 4/30] train 3.238 | val loss 2.716 | BLEU-4 0.511 CIDEr 0.437 ROUGE-L 0.633 | unique 35% | 25s  *
+      e.g. "this bird is brown with white and has a long pointy beak"
+[ 5/30] train 3.190 | val loss 2.686 | BLEU-4 0.571 CIDEr 0.554 ROUGE-L 0.672 | unique 32% | 25s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[ 6/30] train 3.151 | val loss 2.667 | BLEU-4 0.509 CIDEr 0.445 ROUGE-L 0.628 | unique 45% | 25s
+      e.g. "this bird has wings that are brown and has a long bill"
+[ 7/30] train 3.120 | val loss 2.650 | BLEU-4 0.513 CIDEr 0.458 ROUGE-L 0.628 | unique 47% | 29s
+      e.g. "this bird has wings that are brown and has a long bill"
+[ 8/30] train 3.092 | val loss 2.638 | BLEU-4 0.500 CIDEr 0.453 ROUGE-L 0.621 | unique 49% | 42s
+      e.g. "this bird has wings that are brown and has a long bill"
+[ 9/30] train 3.067 | val loss 2.633 | BLEU-4 0.538 CIDEr 0.510 ROUGE-L 0.650 | unique 49% | 34s
+      e.g. "this bird has wings that are black and has a long bill"
+[10/30] train 3.045 | val loss 2.628 | BLEU-4 0.499 CIDEr 0.446 ROUGE-L 0.621 | unique 53% | 31s
+      e.g. "this bird has wings that are brown and has a long bill"
+[11/30] train 3.023 | val loss 2.624 | BLEU-4 0.496 CIDEr 0.442 ROUGE-L 0.622 | unique 49% | 32s
+      e.g. "this bird has wings that are brown and has a long bill"
+[12/30] train 3.004 | val loss 2.621 | BLEU-4 0.503 CIDEr 0.460 ROUGE-L 0.628 | unique 57% | 31s
+      e.g. "this bird has wings that are black and has a long bill"
+[13/30] train 2.985 | val loss 2.622 | BLEU-4 0.497 CIDEr 0.430 ROUGE-L 0.624 | unique 52% | 33s
+      e.g. "this bird has wings that are brown and has a long bill"
+[14/30] train 2.966 | val loss 2.623 | BLEU-4 0.493 CIDEr 0.424 ROUGE-L 0.619 | unique 56% | 31s
+      e.g. "this bird has wings that are black and has a long bill"
+[15/30] train 2.950 | val loss 2.623 | BLEU-4 0.498 CIDEr 0.437 ROUGE-L 0.622 | unique 55% | 26s
+      e.g. "this bird has wings that are black and has a long bill"
+[16/30] train 2.934 | val loss 2.625 | BLEU-4 0.526 CIDEr 0.488 ROUGE-L 0.638 | unique 52% | 26s
+      e.g. "this bird has wings that are black and has a long bill"
+[17/30] train 2.919 | val loss 2.630 | BLEU-4 0.505 CIDEr 0.460 ROUGE-L 0.628 | unique 58% | 26s
+      e.g. "this bird has wings that are black and has a long bill"
+[18/30] train 2.906 | val loss 2.632 | BLEU-4 0.494 CIDEr 0.455 ROUGE-L 0.618 | unique 60% | 27s
+      e.g. "this bird has wings that are black and has a long bill"
+[19/30] train 2.893 | val loss 2.636 | BLEU-4 0.493 CIDEr 0.448 ROUGE-L 0.617 | unique 60% | 31s
+      e.g. "this bird has wings that are black and has a long bill"
+[20/30] train 2.881 | val loss 2.639 | BLEU-4 0.508 CIDEr 0.467 ROUGE-L 0.631 | unique 59% | 33s
+      e.g. "this bird has wings that are black and has a long bill"
+[21/30] train 2.870 | val loss 2.643 | BLEU-4 0.505 CIDEr 0.466 ROUGE-L 0.625 | unique 61% | 33s
+      e.g. "this bird has wings that are black and has a long bill"
+[22/30] train 2.860 | val loss 2.647 | BLEU-4 0.495 CIDEr 0.449 ROUGE-L 0.620 | unique 60% | 33s
+      e.g. "this bird is black with white and has a long pointy beak"
+[23/30] train 2.854 | val loss 2.648 | BLEU-4 0.493 CIDEr 0.447 ROUGE-L 0.620 | unique 63% | 33s
+      e.g. "this bird is black with white and has a long pointy beak"
+[24/30] train 2.846 | val loss 2.652 | BLEU-4 0.508 CIDEr 0.476 ROUGE-L 0.632 | unique 60% | 31s
+      e.g. "this bird has wings that are black and has a long bill"
+[25/30] train 2.840 | val loss 2.653 | BLEU-4 0.499 CIDEr 0.449 ROUGE-L 0.624 | unique 62% | 102s
+      e.g. "this bird has wings that are black and has a long bill"
+[26/30] train 2.836 | val loss 2.655 | BLEU-4 0.497 CIDEr 0.455 ROUGE-L 0.623 | unique 63% | 50s
+      e.g. "this bird has wings that are black and has a long bill"
+[27/30] train 2.832 | val loss 2.657 | BLEU-4 0.505 CIDEr 0.473 ROUGE-L 0.626 | unique 63% | 121s
+      e.g. "this bird has wings that are black and has a long bill"
+[28/30] train 2.829 | val loss 2.657 | BLEU-4 0.501 CIDEr 0.464 ROUGE-L 0.625 | unique 62% | 58s
+      e.g. "this bird has wings that are black and has a long bill"
+[29/30] train 2.828 | val loss 2.658 | BLEU-4 0.504 CIDEr 0.470 ROUGE-L 0.627 | unique 62% | 46s
+      e.g. "this bird has wings that are black and has a long bill"
+[30/30] train 2.827 | val loss 2.658 | BLEU-4 0.505 CIDEr 0.469 ROUGE-L 0.629 | unique 63% | 44s
+      e.g. "this bird has wings that are black and has a long bill"
+
+SCST from epoch 5 (val CIDEr-D 0.554)
+[SCST  1/15] sample CIDEr 0.101 | val BLEU-4 0.573 CIDEr 0.559 | unique 32% | 30s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[SCST  2/15] sample CIDEr 0.106 | val BLEU-4 0.581 CIDEr 0.572 | unique 31% | 30s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[SCST  3/15] sample CIDEr 0.107 | val BLEU-4 0.583 CIDEr 0.581 | unique 31% | 31s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[SCST  4/15] sample CIDEr 0.107 | val BLEU-4 0.584 CIDEr 0.586 | unique 30% | 604s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[SCST  5/15] sample CIDEr 0.110 | val BLEU-4 0.589 CIDEr 0.588 | unique 29% | 32s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[SCST  6/15] sample CIDEr 0.112 | val BLEU-4 0.597 CIDEr 0.605 | unique 29% | 31s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[SCST  7/15] sample CIDEr 0.114 | val BLEU-4 0.602 CIDEr 0.606 | unique 28% | 30s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[SCST  8/15] sample CIDEr 0.115 | val BLEU-4 0.604 CIDEr 0.614 | unique 29% | 27s  *
+      e.g. "this bird has wings that are brown and has a long bill"
+[SCST  9/15] sample CIDEr 0.117 | val BLEU-4 0.606 CIDEr 0.619 | unique 28% | 18s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[SCST 10/15] sample CIDEr 0.120 | val BLEU-4 0.612 CIDEr 0.627 | unique 28% | 18s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[SCST 11/15] sample CIDEr 0.123 | val BLEU-4 0.613 CIDEr 0.627 | unique 27% | 18s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[SCST 12/15] sample CIDEr 0.121 | val BLEU-4 0.617 CIDEr 0.636 | unique 27% | 17s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[SCST 13/15] sample CIDEr 0.124 | val BLEU-4 0.617 CIDEr 0.639 | unique 26% | 17s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[SCST 14/15] sample CIDEr 0.126 | val BLEU-4 0.621 CIDEr 0.645 | unique 25% | 17s  *
+      e.g. "this bird has wings that are black and has a long bill"
+[SCST 15/15] sample CIDEr 0.126 | val BLEU-4 0.620 CIDEr 0.643 | unique 24% | 17s
+      e.g. "this bird has wings that are black and has a long bill"
+
+Best epoch scst 14 (val CIDEr-D 0.645). Decoding strategies on val:
+  greedy          BLEU-4 0.621 | CIDEr 0.645 | ROUGE-L 0.710 | unique 25% | len 12.4
+  beam3           BLEU-4 0.664 | CIDEr 0.708 | ROUGE-L 0.744 | unique 9% | len 12.0
+  beam5           BLEU-4 0.659 | CIDEr 0.708 | ROUGE-L 0.742 | unique 9% | len 12.0
+  beam3_norepeat  BLEU-4 0.664 | CIDEr 0.708 | ROUGE-L 0.744 | unique 9% | len 12.0
+Chosen decoding: beam3
+
+TEST (beam3): BLEU-1 0.917 BLEU-4 0.680 | METEOR 0.402 | ROUGE-L 0.755 | CIDEr-D 0.750 | unique 1.8% | novel 1.3%
