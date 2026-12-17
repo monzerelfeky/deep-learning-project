@@ -5,6 +5,10 @@ what is stored inside it, and which command uses it. Checkpoint files are not co
 to Git because of their size. They live under `checkpoints/` (and `outputs/` for the
 tuning trials), at the paths below, which are the defaults the code expects.
 
+**Download:** all trained models are in the team's [Google Drive folder](https://drive.google.com/drive/folders/1w8UM3lrmZ6xB8jeUgBMRq7DdOHkYRWJ8).
+Extract each archive and place the files at the paths below, under `checkpoints/` in the
+repository root; the code then finds them without extra options.
+
 All scores are on the fixed split used throughout the project: 5,393 training, 598
 validation and the 5,794 official CUB test images. "Val" means the validation split,
 which was used for every selection decision. "Test" means the official test split,

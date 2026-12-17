@@ -4,11 +4,11 @@
 
 **One visual encoder, three tasks: bird species classification, grayscale colorization and image captioning on CUB-200-2011**
 
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![PyTorch](https://img.shields.io/badge/PyTorch-2.5-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![MLflow](https://img.shields.io/badge/MLflow-tracked-0194E2?logo=mlflow&logoColor=white)](#experiment-tracking) [![Tests](https://img.shields.io/badge/tests-383%20passed-2ea44f?logo=pytest&logoColor=white)](#tests) [![Dataset](https://img.shields.io/badge/dataset-CUB--200--2011-8250df)](https://www.vision.caltech.edu/datasets/cub_200_2011/) [![Report](https://img.shields.io/badge/report-PDF-b31b1b?logo=adobeacrobatreader&logoColor=white)](Team4_Final_Report.pdf)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![PyTorch](https://img.shields.io/badge/PyTorch-2.5-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![MLflow](https://img.shields.io/badge/MLflow-tracked-0194E2?logo=mlflow&logoColor=white)](#experiment-tracking) [![Tests](https://img.shields.io/badge/tests-383%20passed-2ea44f?logo=pytest&logoColor=white)](#tests) [![Dataset](https://img.shields.io/badge/dataset-CUB--200--2011-8250df)](https://www.vision.caltech.edu/datasets/cub_200_2011/) [![Report](https://img.shields.io/badge/report-PDF-b31b1b?logo=adobeacrobatreader&logoColor=white)](Team4_Final_Report.pdf) [![Models](https://img.shields.io/badge/models-Google%20Drive-4285F4?logo=googledrive&logoColor=white)](https://drive.google.com/drive/folders/1w8UM3lrmZ6xB8jeUgBMRq7DdOHkYRWJ8)
 
 CSE 485 / CSE 488 Deep Learning · Ain Shams University, Faculty of Engineering · **Team 4**
 
-[Results](#results) · [Quick start](#quick-start) · [Web demo](#web-demo) · [Command line](#command-line) · [Documentation](#documentation) · [Report](Team4_Final_Report.pdf)
+[Results](#results) · [Quick start](#quick-start) · [Trained models](#trained-models) · [Web demo](#web-demo) · [Command line](#command-line) · [Documentation](#documentation) · [Report](Team4_Final_Report.pdf)
 
 </div>
 
@@ -58,7 +58,7 @@ python -m src.cli predict --task captioning --image bird.jpg
 ```
 
 > [!NOTE]
-> The trained checkpoints are not stored in Git. Place them at the paths listed under [Trained models](#trained-models) before running inference.
+> The trained checkpoints are not stored in Git. Download them from [Google Drive](https://drive.google.com/drive/folders/1w8UM3lrmZ6xB8jeUgBMRq7DdOHkYRWJ8) and place them at the paths listed under [Trained models](#trained-models).
 
 ## Web demo
 
@@ -98,6 +98,11 @@ pip install -r requirements.txt
 | **Offline use** | After the first download, set `HF_HUB_OFFLINE=1` and `HF_DATASETS_OFFLINE=1` to skip network checks. |
 
 ## Trained models
+
+> [!IMPORTANT]
+> **Download the trained models:** [Google Drive folder](https://drive.google.com/drive/folders/1w8UM3lrmZ6xB8jeUgBMRq7DdOHkYRWJ8)
+>
+> Extract the archives and place each file at its path in the table below, under `checkpoints/` in the repository root. Every command then works without extra options.
 
 Checkpoints are too large for Git, so they are kept outside the repository at the paths below, relative to
 the repository root. These are the defaults the CLI loads.
