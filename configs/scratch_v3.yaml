@@ -36,6 +36,7 @@ train:
   warmup_epochs: 5
   channels_last: false          # 6x slower on this RTX 3060 + torch 2.5 (measured)
   resume: true
+  # evaluate_test: false        # experiments and tuning: never read the test set (default: true)
 
 regularization:
   label_smoothing: 0.1

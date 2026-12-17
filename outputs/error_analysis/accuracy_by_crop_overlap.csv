@@ -1,0 +1,9 @@
+overlap,method,photos,correct,accuracy_%,low_%,high_%
+under 0.25,full_photo,14,10,71.4,45.4,88.3
+under 0.25,auto_crop,14,9,64.3,38.8,83.7
+0.25-0.5,full_photo,196,145,74.0,67.4,79.6
+0.25-0.5,auto_crop,196,156,79.6,73.4,84.6
+0.5-0.75,full_photo,331,266,80.4,75.7,84.3
+0.5-0.75,auto_crop,331,270,81.6,77.0,85.4
+over 0.75,full_photo,57,48,84.2,72.6,91.5
+over 0.75,auto_crop,57,50,87.7,76.8,93.9

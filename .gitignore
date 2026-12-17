@@ -71,4 +71,10 @@ outputs/final_evaluation/*
 
 # Additional local Python environments
 .venv-*/
+
 mlruns_backup/
+
+# Automatic bird crop and error analysis
+!outputs/auto_crop/
+!outputs/error_analysis/
+

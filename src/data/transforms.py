@@ -1,3 +1,5 @@
+import math
+
 from torchvision import transforms
 from torchvision.transforms import InterpolationMode
 
@@ -46,7 +48,7 @@ def get_normalization(model_type="scratch_cnn"):
     return NORMALIZATION[model_type]
 
 
-AUGMENTATION_POLICIES = ("basic", "strong")
+AUGMENTATION_POLICIES = ("basic", "strong", "bird_safe")
 
 
 def get_transforms(
@@ -74,7 +76,9 @@ def get_transforms(
         Training policy. 'basic' is the EDA-validated policy used by
         every Phase 1 baseline. 'strong' is the from-scratch recipe:
         wider crop scales, TrivialAugmentWide and RandomErasing (to be
-        combined with CutMix/Mixup in the training loop). Ignored when
+        combined with CutMix/Mixup in the training loop). 'bird_safe'
+        is an experiment: the crop and erasing of 'strong', but only
+        changes a real bird photo could have. Ignored when
         is_training is False.
 
     Returns
@@ -96,6 +100,14 @@ def get_transforms(
 
     if is_training and augmentation == "strong":
         return _strong_training_transforms(image_size, mean, std)
+
+    if is_training and augmentation == "bird_safe":
+        if random_erasing_p > 0:
+            raise ValueError(
+                "'bird_safe' has its own random erasing; "
+                "leave random_erasing_p at 0."
+            )
+        return _bird_safe_training_transforms(image_size, mean, std)
 
     # Convert all images to RGB
     transform_list = [ToRGB()]
@@ -190,8 +202,10 @@ def _strong_training_transforms(image_size, mean, std):
       84% of the bird on average (only 4.1% of crops lose more than
       half), while giving far more zoom/position variety than 0.6.
     * TrivialAugmentWide (Mueller & Hutter, 2021): one random photometric
-      or geometric op per image, no tuning needed. It contains no hue op,
-      so species colours are never swapped (EDA decision).
+      or geometric op per image, no tuning needed. It has no hue op, but
+      its color ops (mostly Equalize and Solarize) still clearly shift the
+      colours of about 8% of images, and it can rotate by up to 135 degrees
+      (docs/eda_findings.md, section 10).
     * RandomErasing (Zhong et al., 2020): hides a random patch so the
       network cannot rely on a single body part.
     """
@@ -207,6 +221,56 @@ def _strong_training_transforms(image_size, mean, std):
         transforms.TrivialAugmentWide(
             interpolation=InterpolationMode.BILINEAR
         ),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=mean, std=std),
+        transforms.RandomErasing(
+            p=0.25, scale=(0.02, 0.2), value=0
+        ),
+    ])
+
+
+# A square turned by 15 degrees needs 11.3% more room on each side
+BIRD_SAFE_ROTATION = 15
+BIRD_SAFE_PADDING = 0.12
+
+
+def _bird_safe_training_transforms(image_size, mean, std):
+    """
+    Heavy augmentation that respects the EDA rules for bird photos.
+
+    It keeps the crop, flip and erasing of 'strong' and replaces
+    TrivialAugmentWide, which can rotate a bird by up to 135 degrees or
+    invert its bright colours (Solarize). Here instead:
+
+    * half of the photos turn by up to 15 degrees, and mirrored edges
+      fill the corners, so the network never sees black triangles. The
+      other half stay as sharp as the validation photos;
+    * brightness, contrast, saturation and sharpness change only mildly
+      and hue not at all, because colour separates many species.
+    """
+
+    padding = math.ceil(BIRD_SAFE_PADDING * image_size)
+
+    return transforms.Compose([
+        ToRGB(),
+        transforms.RandomResizedCrop(
+            size=(image_size, image_size),
+            scale=(0.4, 1.0),
+            interpolation=InterpolationMode.BILINEAR
+        ),
+        transforms.RandomHorizontalFlip(p=0.5),
+        transforms.RandomApply([
+            transforms.Pad(padding, padding_mode="reflect"),
+            transforms.RandomRotation(
+                degrees=BIRD_SAFE_ROTATION,
+                interpolation=InterpolationMode.BILINEAR
+            ),
+            transforms.CenterCrop(image_size),
+        ], p=0.5),
+        transforms.ColorJitter(
+            brightness=0.3, contrast=0.3, saturation=0.2, hue=0.0
+        ),
+        transforms.RandomAdjustSharpness(sharpness_factor=2.0, p=0.3),
         transforms.ToTensor(),
         transforms.Normalize(mean=mean, std=std),
         transforms.RandomErasing(

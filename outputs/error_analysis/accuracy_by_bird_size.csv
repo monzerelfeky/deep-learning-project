@@ -1,0 +1,9 @@
+size_quarter,method,photos,correct,accuracy_%,low_%,high_%
+smallest quarter,full_photo,150,111,74.0,66.4,80.4
+smallest quarter,auto_crop,150,124,82.7,75.8,87.9
+second quarter,full_photo,149,118,79.2,72.0,84.9
+second quarter,auto_crop,149,115,77.2,69.8,83.2
+third quarter,full_photo,149,126,84.6,77.9,89.5
+third quarter,auto_crop,149,128,85.9,79.4,90.6
+largest quarter,full_photo,150,114,76.0,68.6,82.1
+largest quarter,auto_crop,150,118,78.7,71.4,84.5
