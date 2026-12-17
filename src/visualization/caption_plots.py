@@ -84,8 +84,9 @@ def plot_decoding(runs, path):
             ax.set_xticks(np.arange(len(rows)), [r["strategy"] for r in rows], rotation=15)
         ax.set_title(f"Validation {title}", loc="left")
         ax.grid(axis="x", visible=False)
-    axes[0].legend(frameon=False)
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(runs), frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -186,7 +187,7 @@ def plot_attention(run, test_split, path, indices=(0, 1)):
 
     fig.suptitle(f"Where the LSTM looks for each word ({run_label(run)})", x=0.01, ha="left",
                  fontweight="bold")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(path, dpi=110)
     plt.close(fig)
 
