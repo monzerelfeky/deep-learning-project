@@ -49,7 +49,7 @@ the first, fifth and sixth by default.
 | Selected | Epoch 20, by best val macro-F1 |
 | Val | 77.09 % accuracy (78.76 % with multi-crop TTA), macro-F1 0.768 |
 | Test | 81.76 % alone with multi-crop TTA; **82.72 %** as the 70 % member of the 30/70 ensemble with checkpoint 1 |
-| Used by | `predict_ensemble.py --image bird.jpg --bbox x y w h`. It needs a bird box at inference, so it is not the default model. |
+| Used by | `python -m src.inference.ensemble --image bird.jpg --bbox x y w h`. It needs a bird box at inference, so it is not the default model. |
 
 ### 3. Scratch CNN V3: the from-scratch baseline encoder
 

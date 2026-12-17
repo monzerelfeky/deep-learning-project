@@ -99,8 +99,6 @@ command uses it.
 | Colorization, color-bin U-Net | `checkpoints/colorization_bins/COL_EXP_07A_bins_unweighted/best_delta_e.pt` |
 | Captioning, Transformer on ResNet18 | `checkpoints/captioning/transformer_resnet18/best_model.pt` |
 
-`python verify_models.py` checks that the classification checkpoints load.
-
 ## 3. Command line
 
 Every task is trained, evaluated and used through one entry point:
@@ -135,7 +133,7 @@ python -m src.cli gradcam --image bird.jpg                                      
 ```
 
 Use another checkpoint with `--checkpoint PATH`, and run on a CPU with `--device cpu`.
-The ensemble that needs human-drawn bird boxes has its own script: `python predict_ensemble.py --image bird.jpg --bbox X Y W H`.
+The ensemble that needs human-drawn bird boxes has its own script: `python -m src.inference.ensemble --image bird.jpg --bbox X Y W H`.
 
 ### 3.2 Training (reproduce the final models)
 
@@ -207,11 +205,12 @@ python -m pytest tests/                           # also the tests that download
 ## 5. Repository layout
 
 ```
-configs/            One YAML per experiment family; split indices, class names, pinned dataset revisions
+assets/             Fixed colour-bin centres (313 Lab ab bins) for the colour-bin decoder
+configs/            One YAML per experiment family; split indices, class names, pinned dataset revisions,
+                    best_ensemble.json (the box ensemble)
 docs/               Write-ups per task (below)
-notebooks/eda.ipynb EDA supplement (experiments only; the final code is in src/)
+notebooks/          EDA experiments only (not part of the final code, spec 5.4)
 outputs/            Committed figures, metrics and logs; large files are not committed
-scripts/            Kaggle scripts for Scratch CNN V3 training and tuning runs
 src/
 ├── cli.py          The command line above
 ├── data/           Dataset loading, split, preprocessing, augmentation, captions, colorization pairs, EDA
@@ -219,15 +218,11 @@ src/
 │                   loading.py (rebuilds any checkpoint)
 ├── training/       Training loops per task, SCST, MixUp/CutMix, EMA, Grid/Random/Optuna tuning
 ├── evaluation/     Metrics per task, test evaluations, benchmark, automatic crop, error analysis
-├── inference/      classifier.py and captioner.py (image in, answer out)
+├── inference/      classifier.py, captioner.py and ensemble.py (image in, answer out)
 ├── visualization/  Grad-CAM, training curves, colorization and caption figures
 └── utils/          MLflow tracking
 tests/              Unit tests (pytest)
-predict_ensemble.py Box-based classification ensemble (needs bird boxes)
-BEST_MODEL.json     Description of the ensemble, read by predict_ensemble.py and verify_models.py
-verify_models.py    Checks that the ensemble checkpoints load and match BEST_MODEL.json
-check_*.py          Data-pipeline sanity checks (dataset, split, labels, captions, augmentation)
-generate_*.py       Milestone 1 evaluation and Grad-CAM figures (outputs/evaluation/figures)
+Team4_Final_Report.pdf  The final project report
 ```
 
 Single-purpose modules that regenerate a result without a CLI command:
@@ -249,7 +244,7 @@ Single-purpose modules that regenerate a result without a CLI command:
 | [docs/captioning.md](docs/captioning.md) | Captioning design, results and the template-collapse analysis |
 | [docs/benchmarking.md](docs/benchmarking.md) | Every final model against published results and pretrained models |
 | [docs/checkpoints.md](docs/checkpoints.md) | Every trained checkpoint: recipe, selected epoch, scores, contents, how to load it |
-| [docs/Team4_Final_Report.pdf](docs/Team4_Final_Report.pdf) | The final project report (PDF): every phase, experiment, failure and result |
+| [Team4_Final_Report.pdf](Team4_Final_Report.pdf) | The final project report (PDF): every phase, experiment, failure and result |
 
 ## Team 4
 

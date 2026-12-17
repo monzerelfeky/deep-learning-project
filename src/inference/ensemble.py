@@ -1,3 +1,7 @@
+"""Box-based classification ensemble (needs a bird box for the full ensemble).
+
+    python -m src.inference.ensemble --image bird.jpg --bbox X Y W H
+"""
 
 import argparse
 import json
@@ -6,7 +10,7 @@ from pathlib import Path
 import torch
 from PIL import Image, ImageOps
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 
 
 from src.models.classifier import BirdClassifier
@@ -54,7 +58,7 @@ def load_model(path):
 def predict(image_path, bbox=None, full_image_only=False):
 
     metadata = json.loads(
-        (ROOT / "BEST_MODEL.json").read_text()
+        (ROOT / "configs/best_ensemble.json").read_text()
     )
 
     members = metadata["ensemble"]["members"]

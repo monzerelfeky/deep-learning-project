@@ -30,32 +30,28 @@ then install the project dependencies:
 
     pip install -r requirements.txt
 
-The original environment is recorded in environment/classification/. Checkpoints are distributed separately and are not committed to Git.
-
-## Verify Models
-
-    python verify_models.py
+Checkpoints are distributed separately and are not committed to Git.
 
 ## Ensemble Inference
 
 For a CUB image with a known filename:
 
-    python predict_ensemble.py --image bird.jpg
+    python -m src.inference.ensemble --image bird.jpg
 
 For an image with a manually supplied bounding box:
 
-    python predict_ensemble.py --image bird.jpg --bbox 20 30 200 180
+    python -m src.inference.ensemble --image bird.jpg --bbox 20 30 200 180
 
 Bounding-box format: x y width height.
 
 For an arbitrary image without bounding-box annotations:
 
-    python predict_ensemble.py --image bird.jpg --full-image-only
+    python -m src.inference.ensemble --image bird.jpg --full-image-only
 
 Or let the model find the bird and zoom in on it, which is more accurate and needs no box either
 (docs/eda_findings.md, section 11):
 
-    python predict_ensemble.py --image bird.jpg --auto-crop
+    python -m src.inference.ensemble --image bird.jpg --auto-crop
 
 ## Training
 

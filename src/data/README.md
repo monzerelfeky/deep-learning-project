@@ -201,7 +201,7 @@ Other arguments:
 ## Reproducibility
 
 * The dataset revision is pinned, and the split manifest is tied to the exact row order.
-  `python check_dataset.py` regenerates the split from the seed and stops if it differs from the saved file.
+  `tests/test_split_reproducibility.py` regenerates the split from the seed and fails if it differs from the saved file.
 * With `num_workers=0`, augmentation draws from the global torch random generator. Call
   `torch.manual_seed(seed)` at the start of training.
 * Each DataLoader has its own seeded generator, so running validation does not change the training augmentation
@@ -220,16 +220,6 @@ python -m pytest tests/ -v -m "not integration"   # offline unit tests only (sma
 * Offline unit tests use a small synthetic dataset.
 * Tests marked `integration` load the real CUB data. The first run downloads it from Hugging Face; later runs
   use the local cache.
-
-Pipeline checks on the real data:
-
-```bash
-python check_dataset.py         # split reproducibility and exclusions
-python check_label_mapping.py   # same classes in train and test, no shared file names
-python check_captions.py        # 10 raw captions per image, cleaned counts
-python check_pipeline.py        # batches for both models, also with num_workers=2
-python check_augmentation.py    # saves augmentation examples to outputs/data/
-```
 
 ## Project Files
 
