@@ -1,4 +1,4 @@
-# Member 4: ResNet18 transfer-learning experiments on CUB-200-2011.
+# ResNet18 transfer-learning experiments on CUB-200-2011.
 # The frozen and fine-tuning runs use the same data split and validation metric
 # as the scratch CNN so their results can be compared fairly.
 

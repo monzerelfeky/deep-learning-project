@@ -3,7 +3,7 @@
 **Project:** From Pixels to Language
 **Dataset:** CUB-200-2011
 **Task:** Fine-grained bird species classification (200 classes)
-**Contribution:** Member 3 — CNN From Scratch
+**Scope:** CNN encoder trained from scratch
 
 ## 1. Objective
 

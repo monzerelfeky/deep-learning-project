@@ -157,7 +157,7 @@ different numbers of captions.
 
 ## DataLoader Usage
 
-### CNN From Scratch (Member 3)
+### CNN From Scratch
 
 ```python
 from src.data.dataloaders import create_dataloaders
@@ -168,7 +168,7 @@ train_loader, val_loader, test_loader = create_dataloaders(
 )
 ```
 
-### Pretrained ResNet18 (Member 4)
+### Pretrained ResNet18
 
 ```python
 from src.data.dataloaders import create_dataloaders
@@ -252,7 +252,7 @@ that appears under two species. Both lists are recorded only; classification kee
 
 This module is used by:
 
-* Member 3: CNN trained from scratch (`model_type="scratch_cnn"`).
-* Member 4: ResNet18 transfer learning (`model_type="resnet18"`).
+* The CNN trained from scratch (`model_type="scratch_cnn"`).
+* ResNet18 transfer learning (`model_type="resnet18"`).
 
-Both members import `create_dataloaders()` and need no dataset-loading or preprocessing code of their own.
+Both import `create_dataloaders()` and need no dataset-loading or preprocessing code of their own.

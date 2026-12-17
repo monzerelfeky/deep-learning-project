@@ -295,20 +295,20 @@ Evidence from the captions (train only):
 
 | # | Finding | Evidence | Recommendation | For |
 |---|---|---|---|---|
-| 1 | Hugging Face split = official CUB split | 0 split or label differences over 11,788 images | Results are comparable with published work | Member 6 |
+| 1 | Hugging Face split = official CUB split | 0 split or label differences over 11,788 images | Results are comparable with published work | Evaluation |
 | 2 | Train balanced, test imbalanced | Train 29–30 per class; test 11–30 | No class weights; report macro-F1 with accuracy | Members 3, 4, 6 |
-| 3 | Validation must come from train | Test is reserved for final evaluation | Stratified 10% of train, fixed seed | Member 2 |
-| 4 | 8 single-channel images | `modes` in the summary | `.convert("RGB")` when loading | Member 2 |
-| 5 | 9 grayscale images | `tables/grayscale_images.csv` | Keep for classification, exclude from colorization | Member 2, Milestone 2 |
-| 6 | Images are mostly 4:3; 1.3% under 224 px | Size histograms | Train: `RandomResizedCrop(224, scale=(0.6, 1))`; val/test: `Resize(224)` + `CenterCrop(224)` | Member 2 |
+| 3 | Validation must come from train | Test is reserved for final evaluation | Stratified 10% of train, fixed seed | Preprocessing |
+| 4 | 8 single-channel images | `modes` in the summary | `.convert("RGB")` when loading | Preprocessing |
+| 5 | 9 grayscale images | `tables/grayscale_images.csv` | Keep for classification, exclude from colorization | Preprocessing, Milestone 2 |
+| 6 | Images are mostly 4:3; 1.3% under 224 px | Size histograms | Train: `RandomResizedCrop(224, scale=(0.6, 1))`; val/test: `Resize(224)` + `CenterCrop(224)` | Preprocessing |
 | 7 | CUB colors differ from ImageNet | Train mean and std | Scratch CNN: CUB train stats; ResNet18: ImageNet stats | Members 2, 3, 4 |
-| 8 | 3 train images also in test | Checked by eye | Drop train #774, #5277, #5903 | Member 2 |
-| 9 | One photo labeled as two species | Test #565 = #2974 | Report as label noise; leave test as is | Member 6 |
+| 8 | 3 train images also in test | Checked by eye | Drop train #774, #5277, #5903 | Preprocessing |
+| 9 | One photo labeled as two species | Test #565 = #2974 | Report as label noise; leave test as is | Evaluation |
 | 10 | CUB overlaps ImageNet | CUB homepage warning | Mention in the transfer-learning comparison and the benchmark | Members 4, 6 |
-| 11 | Captions need cleaning | Trailing `\n`, 1,312 duplicates, 56 broken captions, 3 junk | The 7-step caption preprocessing in Section 5 | Member 2, Milestone 2 |
+| 11 | Captions need cleaning | Trailing `\n`, 1,312 duplicates, 56 broken captions, 3 junk | The 7-step caption preprocessing in Section 5 | Preprocessing, Milestone 2 |
 | 12 | Vocabulary and length | `min_freq` table; length percentiles | `min_freq = 5`, `max_len = 26`, vocabulary from train only | Milestone 2 |
-| 13 | Color identifies the species | 97.6% of captions name a color; a hue shift changes the species | No hue jitter | Member 2 |
-| 14 | Default crop loses the bird | 33% of crops keep less than half of it | Crop scale lower bound 0.6 | Member 2 |
+| 13 | Color identifies the species | 97.6% of captions name a color; a hue shift changes the species | No hue jitter | Preprocessing |
+| 14 | Default crop loses the bird | 33% of crops keep less than half of it | Crop scale lower bound 0.6 | Preprocessing |
 
 ## 9. How big is the bird when the model sees it?
 
