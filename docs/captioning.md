@@ -177,4 +177,4 @@ METEOR needs Java on the PATH. Without Java, METEOR is skipped and the other met
 | `outputs/captioning/figures/` | Figures and `comparison.md` / `comparison.csv` |
 | `outputs/captioning/logs/` | Console logs |
 
-Checkpoints are not committed (100 MB each). They are in the team Drive under `checkpoints/captioning/`.
+Checkpoints are not committed (65–95 MB each). They are described in [checkpoints.md](checkpoints.md).

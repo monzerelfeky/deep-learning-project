@@ -5,18 +5,47 @@
 One convolutional encoder, trained for bird species classification, is reused as the visual backbone for two
 generative tasks: colorizing grayscale photos and writing a sentence that describes the bird.
 
-```
-                         ┌──────────────────────── Phase 1 ────────────────────────┐
- CUB-200-2011 photo ───► │ Encoder: Scratch CNN V3 (from random weights)          │──► species (200 classes)
- (Hugging Face, pinned)  │          ResNet18 (ImageNet, fine-tuned)  ◄── final    │
-                         └───────────────┬──────────────────────────┬──────────────┘
-                                         │ trained encoder          │ frozen encoder, 7×7×512 grid
-                         ┌───────────────▼──────────┐   ┌───────────▼───────────────────────────┐
- Phase 2                 │ Colorization: U-Net on   │   │ Captioning: Transformer / LSTM decoder │
-                         │ the encoder, Lab chroma  │   │ autoregressive, cross-entropy + SCST   │
-                         └───────────────┬──────────┘   └───────────┬───────────────────────────┘
-                                         ▼                          ▼
-                                 colorized photo         "this bird has wings that are black ..."
+```mermaid
+flowchart TB
+    IMG(["CUB-200-2011 photo"])
+
+    subgraph ENC["Phase 1 · shared visual encoder"]
+        direction LR
+        RES["<b>ResNet18</b><br/>ImageNet → fine-tuned on CUB<br/>final encoder"]
+        SCR["<b>Scratch CNN V3</b><br/>SE-ResNet-18-D, random init<br/>from-scratch baseline"]
+    end
+
+    subgraph HEADS["Task heads"]
+        direction LR
+        COL["<b>Colorization</b><br/>regression + colour-bin U-Nets<br/>60/40 Lab chroma blend"]
+        CLS["<b>Classification</b><br/>pool → dropout → linear 512→200"]
+        CAP["<b>Captioning</b><br/>7×7×512 grid → Transformer decoder<br/>cross-entropy, then SCST"]
+    end
+
+    IMG --> RES
+    SCR -. "drop-in alternative<br/>67.98% top-1" .- RES
+    RES -- "frozen + skip features" --> COL
+    RES -- "fine-tuned" --> CLS
+    RES -- "frozen grid features" --> CAP
+
+    COL --> O2(["Colorized photo<br/><b>24.65 dB</b> PSNR · ΔE 13.28"])
+    CLS --> O1(["Species + top-5<br/><b>79.62%</b> top-1"])
+    CAP --> O3(["Caption<br/><b>0.791</b> CIDEr-D"])
+
+    classDef enc fill:#e8eef8,stroke:#1f3864,stroke-width:2px,color:#0f1f3d
+    classDef base fill:#f3f4f6,stroke:#6b7280,stroke-dasharray:4 3,color:#1f2937
+    classDef cls fill:#eff6ff,stroke:#1d4ed8,color:#1e3a8a
+    classDef col fill:#fff7ed,stroke:#c2410c,color:#7c2d12
+    classDef cap fill:#ecfdf5,stroke:#047857,color:#064e3b
+    classDef io fill:#ffffff,stroke:#6b7280,color:#111827
+    class RES enc
+    class SCR base
+    class CLS cls
+    class COL col
+    class CAP cap
+    class IMG,O1,O2,O3 io
+    style ENC fill:#fafbfd,stroke:#c7cedb
+    style HEADS fill:#fafbfd,stroke:#c7cedb
 ```
 
 ## Results (official CUB test split, 5,794 images)
@@ -55,8 +84,11 @@ pip install -r requirements.txt
 
 ## 2. Trained models
 
-Checkpoints are too large for Git and are shared on Google Drive: **_link added at submission_**.
-Unpack them at the repository root so these paths exist:
+Checkpoints are too large for Git, so they are kept outside the repository at the paths below
+(relative to the repository root). These are the defaults the CLI loads.
+[docs/checkpoints.md](docs/checkpoints.md) documents every checkpoint: how it was trained, the
+epoch it was selected at, its validation and test scores, what the file contains and which
+command uses it.
 
 | Model | Path |
 | --- | --- |
@@ -205,6 +237,8 @@ predict_ensemble.py Box-based classification ensemble (needs bird boxes)
 | [docs/evaluation_and_gradcam.md](docs/evaluation_and_gradcam.md) | Classification metrics, benchmark table and Grad-CAM |
 | [docs/colorization.md](docs/colorization.md) | Colorization models, final ensemble and DDColor comparison |
 | [docs/captioning.md](docs/captioning.md) | Captioning design, results and the template-collapse analysis |
+| [docs/benchmarking.md](docs/benchmarking.md) | Every final model against published results and pretrained models |
+| [docs/checkpoints.md](docs/checkpoints.md) | Every trained checkpoint: recipe, selected epoch, scores, contents, how to load it |
 
 ## Team 4
 
