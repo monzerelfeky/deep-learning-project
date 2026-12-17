@@ -105,6 +105,11 @@ python -m src.training.train_scratch_v3 --config configs/scratch_v3.yaml
 python -m src.training.train_scratch_v3 --config configs/scratch_v3.yaml --set train.epochs=40 --run-name quick
 python -m src.visualization.scratch_v3_report --run-dir checkpoints/scratch_cnn_v3/scratch_v3_final
 
+# Image captioning, Task 2.2 (frozen encoder + Transformer/LSTM decoder + SCST; docs/captioning.md)
+python -m src.training.train_captioning --config configs/captioning.yaml --run-name transformer_resnet18 \
+    --set encoder.checkpoint=checkpoints/resnet18/resnet18_enhanced_strong_regularization/best_model.pt
+python -m src.inference.captioner --checkpoint checkpoints/captioning/transformer_resnet18/best_model.pt --image bird.jpg
+
 python -m pytest tests/ -v                      # all tests
 python -m pytest tests/ -v -m "not integration" # offline unit tests (no dataset download)
 ```
@@ -119,6 +124,17 @@ python -m pytest tests/ -v -m "not integration" # offline unit tests (no dataset
 | E4 | ResNet18 fine-tuning | `transfer.yaml` |
 | E5 | Grid Search | `tuning.yaml --strategy grid` |
 | E6 | Random Search | `tuning.yaml --strategy random` |
+
+## Phase 2: image captioning (Task 2.2)
+
+| Encoder (frozen) | Decoder | Test BLEU-4 | METEOR | ROUGE-L | CIDEr-D |
+| --- | --- | --- | --- | --- | --- |
+| ResNet18 | **Transformer + SCST** | **0.680** | 0.400 | 0.754 | **0.791** |
+| ResNet18 | LSTM + SCST | 0.680 | 0.402 | 0.755 | 0.750 |
+| Scratch CNN V3 | Transformer + SCST | 0.678 | 0.401 | 0.755 | 0.778 |
+| Scratch CNN V3 | LSTM + SCST | 0.666 | 0.394 | 0.749 | 0.729 |
+
+The captions are accurate but templated. See [docs/captioning.md](docs/captioning.md) for the design, the analysis and how to run.
 
 ## Git workflow
 
