@@ -9,7 +9,9 @@ import pytest
 import yaml
 
 from src.training import compare_tuning
-from src.training.compare_tuning import compare_repeats, summarize_method, would_stop
+from src.training.compare_tuning import (
+    compare_repeats, correlate_settings, summarize_method, would_stop,
+)
 
 PARAMETERS = ["optimizer.lr", "optimizer.weight_decay", "regularization.mix_prob"]
 
@@ -65,6 +67,29 @@ def test_small_differences_are_no_clear_winner():
         ("random", "current"): "random",
     }
     assert result["highest_repeat_mean"] == "random"
+
+
+def test_tukey_p_value_is_stricter_than_the_rule_for_a_narrow_win():
+    result = compare_repeats({
+        "grid": make_repeats(0.390, 0.400, 0.410),
+        "random": make_repeats(0.407, 0.417, 0.427),  # 0.017 higher, just over the limit of 0.0163
+        "current": make_repeats(0.290, 0.300, 0.310),
+    })
+    narrow, clear = result["pairs"][0], result["pairs"][1]
+
+    assert narrow["result"] == "random" and narrow["tukey_p_value"] > 0.05
+    assert clear["result"] == "grid" and clear["tukey_p_value"] < 0.001
+
+
+def test_setting_correlations_skip_stopped_trials_and_the_current_settings():
+    trials = {
+        "grid": make_trials([0.1, 0.2, 0.3, 0.0], stopped=[4]),
+        "current": make_trials([0.9], name="current"),
+    }
+    result = correlate_settings(trials, PARAMETERS)
+
+    assert result["trials"] == 3
+    assert result["optimizer.lr"] == pytest.approx(1)
 
 
 def test_methods_need_the_same_number_of_repeats():

@@ -5,13 +5,15 @@ Compare the tuning methods using the tables written by src.training.tune.
 
 Writes to the config's output_dir:
   comparison.csv        one row per method: best score, number of trials, time taken, repeats
-  comparison.json       which differences are larger than luck, and the early-stopping check
+  comparison.json       which differences are larger than luck, how each setting relates to the
+                        score, and the early-stopping check
   search_progress.png   best score so far, by trial and by minutes
   repeats.png           the best settings of each method, run again with new seeds
   settings_effect.png   score of every trial against each setting
 
 Rule, fixed before the runs: two methods differ only if the averages of their repeats are
-further apart than 2 x pooled standard deviation x sqrt(2 / repeats).
+further apart than 2 x pooled standard deviation x sqrt(2 / repeats). The saved Tukey p-values are
+stricter, because they account for comparing many pairs. They are extra information, not the rule.
 """
 
 import argparse
@@ -26,6 +28,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from scipy.stats import tukey_hsd  # noqa: E402
 
 from src.training.tune import parameter_names  # noqa: E402
 from src.training.tuning import is_range, load_tuning_config  # noqa: E402
@@ -97,6 +100,9 @@ def compare_repeats(repeats, metric="val_macro_f1"):
     pooled_sd = math.sqrt(np.mean([values.var(ddof=1) for values in scores.values()]))
     threshold = 2 * pooled_sd * math.sqrt(2 / counts.pop())
 
+    p_values = tukey_hsd(*scores.values()).pvalue
+    names = list(scores)
+
     pairs = []
     for first, second in itertools.combinations(scores, 2):
         difference = scores[first].mean() - scores[second].mean()
@@ -106,6 +112,7 @@ def compare_repeats(repeats, metric="val_macro_f1"):
             "second": second,
             "difference": difference,
             "result": winner if abs(difference) > threshold else "no clear winner",
+            "tukey_p_value": float(p_values[names.index(first), names.index(second)]),
         })
 
     return {
@@ -113,6 +120,16 @@ def compare_repeats(repeats, metric="val_macro_f1"):
         "smallest_difference_that_counts": threshold,
         "pairs": pairs,
         "highest_repeat_mean": max(scores, key=lambda name: scores[name].mean()),
+    }
+
+
+def correlate_settings(trials, parameters, metric="val_macro_f1"):
+    """Rank correlation of each setting with the score, over the finished trials of all searches."""
+    searches = pd.concat([table for name, table in trials.items() if name != "current"])
+    finished = searches[~searches["stopped_early"]]
+    return {
+        "trials": len(finished),
+        **{name: finished[name].corr(finished[metric], method="spearman") for name in parameters},
     }
 
 
@@ -284,6 +301,7 @@ def main(argv=None):
     report = {"left_out_of_repeat_comparison": left_out}
     if len(repeats) > 1:
         report["repeats"] = compare_repeats(repeats)
+    report["rank_correlation_with_score"] = correlate_settings(trials, parameters)
     if "optuna" in config["tuning"]:
         report["early_stopping_check"] = check_early_stopping(
             output_dir, trials, **config["tuning"]["optuna"])
